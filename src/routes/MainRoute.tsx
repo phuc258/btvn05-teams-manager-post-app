@@ -4,6 +4,7 @@ import ManagerRoute from './ManagerRoute';
 import Dashboard from '../pages/Dashboard';
 import NotFoundPage from '../pages/NotFoundPage';
 import LoginPage from '../pages/LoginPage';
+import RegisterPage from '../pages/RegisterPage';
 
 const MainRoute: React.FC = () => {
   return (
@@ -15,6 +16,7 @@ const MainRoute: React.FC = () => {
             </Route>
 
             <Route path="/login" element={<LoginPage />} />
+            <Route path="/register" element={<RegisterPage />} />
             <Route path="*" element={<NotFoundPage />} />
         </Routes>
     </BrowserRouter>
