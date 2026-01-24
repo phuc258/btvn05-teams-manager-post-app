@@ -60,6 +60,7 @@ function ViewAllPost() {
           <div className="flex flex-col gap-6">
             {posts
               .filter((post) => post.status === "published")
+              .sort((a, b) => new Date(b.createAt).getTime() - new Date(a.createAt).getTime())
               .map((post) => {
                 const author = post.userId
                   ? userMap.get(post.userId)
