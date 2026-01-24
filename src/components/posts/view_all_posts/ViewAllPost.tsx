@@ -1,32 +1,12 @@
 import React from "react";
-import api from "../../../api/api";
 import { ThumbsUp } from "lucide-react";
-
-type Status = "published" | "private";
-
-type Post = {
-  id?: string;
-  userId?: string;
-  title?: string;
-  description?: string;
-  status?: Status;
-  likes?: number;
-  slug?: string;
-  imageUrl?: string;
-  videoUrl?: string;
-  createAt: string;
-  updateAt?: string;
-};
-
-type User = {
-  id?: string;
-  name?: string;
-  avatar?: string;
-};
+import { getPosts, getUsers } from "../../../api/api";
+import type { IUser } from "../../../interface/IUser";
+import type { IPost } from "../../../interface/IPost";
 
 function ViewAllPost() {
-  const [posts, setPosts] = React.useState<Post[]>([]);
-  const [users, setUsers] = React.useState<User[]>([]);
+  const [posts, setPosts] = React.useState<IPost[]>([]);
+  const [users, setUsers] = React.useState<IUser[]>([]);
   const [isLoading, setIsLoading] = React.useState<boolean>(false);
   const [error, setError] = React.useState<string | null>(null);
 
@@ -34,7 +14,7 @@ function ViewAllPost() {
     setIsLoading(true);
     setError(null);
     try {
-      const response = await api.get<Post[]>("Post");
+      const response = await getPosts();
       setPosts(response);
     } catch {
       setError("Failed to fetch posts");
@@ -45,7 +25,7 @@ function ViewAllPost() {
 
   const fetchUsers = async () => {
     try {
-      const response = await api.get<User[]>("User");
+      const response = await getUsers();
       setUsers(response);
     } catch {
       setError("Failed to fetch users");
@@ -58,7 +38,7 @@ function ViewAllPost() {
   }, []);
 
   const userMap = React.useMemo(() => {
-    const map = new Map<string, User>();
+    const map = new Map<string, IUser>();
     users.forEach((u) => {
       if (u.id) map.set(u.id, u);
     });

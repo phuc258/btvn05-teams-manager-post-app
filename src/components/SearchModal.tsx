@@ -1,18 +1,8 @@
 import React from "react";
 import { X } from "lucide-react";
-import api from "../api/api";
-
-type Post = {
-  id?: string;
-  userId?: string;
-  title?: string;
-};
-
-type User = {
-  id?: string;
-  name?: string;
-};
-
+import type { IUser } from "../interface/IUser";
+import type { IPost } from "../interface/IPost";
+import { getPosts, getUsers } from "../api/api";
 interface SearchModalProps {
   open: boolean;
   onClose: () => void;
@@ -20,8 +10,8 @@ interface SearchModalProps {
 
 const SearchModal: React.FC<SearchModalProps> = ({ open, onClose }) => {
   const [query, setQuery] = React.useState("");
-  const [posts, setPosts] = React.useState<Post[]>([]);
-  const [users, setUsers] = React.useState<User[]>([]);
+  const [posts, setPosts] = React.useState<IPost[]>([]);
+    const [users, setUsers] = React.useState<IUser[]>([]);
   const [isLoading, setIsLoading] = React.useState(false);
   const [error, setError] = React.useState<string | null>(null);
   const [validationError, setValidationError] = React.useState<string | null>(null);
@@ -31,8 +21,8 @@ const SearchModal: React.FC<SearchModalProps> = ({ open, onClose }) => {
     setIsLoading(true);
     setError(null);
     try {
-      const response = await api.get<Post[]>("Post");
-      setPosts(response);
+       const response = await getPosts();
+      setPosts(response)
     } catch {
       setError("Failed to fetch posts");
     } finally {
@@ -42,7 +32,7 @@ const SearchModal: React.FC<SearchModalProps> = ({ open, onClose }) => {
 
   const fetchUsers = async () => {
     try {
-      const response = await api.get<User[]>("User");
+      const response = await getUsers();
       setUsers(response);
     } catch {
       setError("Failed to fetch users");
@@ -56,7 +46,7 @@ const SearchModal: React.FC<SearchModalProps> = ({ open, onClose }) => {
   }, [open]);
 
   const userMap = React.useMemo(() => {
-    const map = new Map<string, User>();
+    const map = new Map<string, IUser>();
     users.forEach((u) => u.id && map.set(u.id, u));
     return map;
   }, [users]);
