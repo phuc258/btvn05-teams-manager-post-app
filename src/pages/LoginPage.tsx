@@ -1,176 +1,166 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { getUsers } from "../api/api";
-import { toast } from "sonner";
 
 const LoginPage = () => {
-  const navigate = useNavigate();
-  const [formData, setFormData] = useState({
-    email: "",
-    password: "",
-  });
-  const [errors, setErrors] = useState({
-    email: "",
-    password: "",
-  });
-  const [loginError, setLoginError] = useState("");
-
-  const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const { name, value } = e.target;
-    setFormData({
-      ...formData,
-      [name]: value,
+    const navigate = useNavigate();
+    const [formData, setFormData] = useState({
+        email: "",
+        password: ""
     });
-    setErrors({
-      ...errors,
-      [name]: "",
+    const [errors, setErrors] = useState({
+        email: "",
+        password: ""
     });
-    setLoginError("");
-  };
+    const [loginError, setLoginError] = useState("");
 
-  const validateForm = () => {
-    let isValid = true;
-    const newErrors = {
-      email: "",
-      password: "",
+    const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+        const { name, value } = e.target;
+        setFormData({
+            ...formData,
+            [name]: value
+        });
+        setErrors({
+            ...errors,
+            [name]: ""
+        });
+        setLoginError("");
     };
 
-    if (!formData.email.trim()) {
-      newErrors.email = "Email không được để trống";
-      isValid = false;
-    } else if (!/\S+@\S+\.\S+/.test(formData.email)) {
-      newErrors.email = "Email không hợp lệ";
-      isValid = false;
-    }
+    const validateForm = () => {
+        let isValid = true;
+        const newErrors = {
+            email: "",
+            password: ""
+        };
 
-    if (!formData.password) {
-      newErrors.password = "Mật khẩu không được để trống";
-      isValid = false;
-    }
-
-    setErrors(newErrors);
-    return isValid;
-  };
-
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-
-    if (validateForm()) {
-      try {
-        // Lấy danh sách users từ API
-        const users = await getUsers();
-
-        // Tìm user có email và password khớp
-        const user = users.find(
-          (u) => u.email === formData.email && u.password === formData.password,
-        );
-
-        if (user) {
-          // Lưu trạng thái đăng nhập
-          localStorage.setItem("isLoggedIn", "true");
-          localStorage.setItem("currentUser", JSON.stringify(user));
-
-          toast.success("Đăng nhập thành công!");
-
-          // Chuyển về dashboard
-          navigate("/");
-        } else {
-          setLoginError("Email hoặc mật khẩu không đúng!");
+        if (!formData.email.trim()) {
+            newErrors.email = "Email không được để trống";
+            isValid = false;
+        } else if (!/\S+@\S+\.\S+/.test(formData.email)) {
+            newErrors.email = "Email không hợp lệ";
+            isValid = false;
         }
-      } catch (error) {
-        console.error("Login error:", error);
-        setLoginError("Có lỗi xảy ra khi đăng nhập. Vui lòng thử lại!");
-      }
-    }
-  };
 
-  return (
-    <div className="flex flex-col items-center justify-center w-full min-h-screen bg-gray-100">
-      <div className="w-full max-w-md bg-white rounded-lg shadow-md p-8">
-        <h2 className="text-2xl font-bold text-center mb-6 text-gray-800">
-          Đăng nhập
-        </h2>
+        if (!formData.password) {
+            newErrors.password = "Mật khẩu không được để trống";
+            isValid = false;
+        }
 
-        {loginError && (
-          <div className="mb-4 p-3 bg-red-100 border border-red-400 text-red-700 rounded">
-            {loginError}
-          </div>
-        )}
+        setErrors(newErrors);
+        return isValid;
+    };
 
-        <form onSubmit={handleSubmit} className="space-y-4">
-          {/* Email */}
-          <div>
-            <label
-              htmlFor="email"
-              className="block text-sm font-medium text-gray-700 mb-1"
-            >
-              Email
-            </label>
-            <input
-              type="email"
-              id="email"
-              name="email"
-              value={formData.email}
-              onChange={handleChange}
-              className={`w-full px-3 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 ${
-                errors.email ? "border-red-500" : "border-gray-300"
-              }`}
-              placeholder="Nhập email"
-            />
-            {errors.email && (
-              <p className="text-red-500 text-sm mt-1">{errors.email}</p>
-            )}
-          </div>
+    const handleSubmit = (e: React.FormEvent) => {
+        e.preventDefault();
+        
+        if (validateForm()) {
+            // Lấy thông tin user từ localStorage
+            const registeredUser = localStorage.getItem("registeredUser");
+            
+            if (!registeredUser) {
+                setLoginError("Tài khoản không tồn tại. Vui lòng đăng ký!");
+                return;
+            }
 
-          {/* Password */}
-          <div>
-            <label
-              htmlFor="password"
-              className="block text-sm font-medium text-gray-700 mb-1"
-            >
-              Mật khẩu
-            </label>
-            <input
-              type="password"
-              id="password"
-              name="password"
-              value={formData.password}
-              onChange={handleChange}
-              className={`w-full px-3 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 ${
-                errors.password ? "border-red-500" : "border-gray-300"
-              }`}
-              placeholder="Nhập mật khẩu"
-            />
-            {errors.password && (
-              <p className="text-red-500 text-sm mt-1">{errors.password}</p>
-            )}
-          </div>
+            const user = JSON.parse(registeredUser);
+            
+            // Kiểm tra email và password
+            if (user.email === formData.email && user.password === formData.password) {
+                // Lưu trạng thái đăng nhập
+                localStorage.setItem("isLoggedIn", "true");
+                localStorage.setItem("currentUser", JSON.stringify({
+                    email: user.email
+                }));
+                
+                // Chuyển về dashboard
+                navigate("/");
+            } else {
+                setLoginError("Email hoặc mật khẩu không đúng!");
+            }
+        }
+    };
 
-          {/* Submit Button */}
-          <button
-            type="submit"
-            className="w-full bg-blue-500 hover:bg-blue-600 text-white font-semibold py-2 px-4 rounded-md transition duration-200"
-          >
-            Đăng nhập
-          </button>
-        </form>
+    return (
+        <div className="flex flex-col items-center justify-center w-full min-h-screen bg-gray-100">
+            <div className="w-full max-w-md bg-white rounded-lg shadow-md p-8">
+                <h2 className="text-2xl font-bold text-center mb-6 text-gray-800">
+                    Đăng nhập
+                </h2>
+                
+                {loginError && (
+                    <div className="mb-4 p-3 bg-red-100 border border-red-400 text-red-700 rounded">
+                        {loginError}
+                    </div>
+                )}
+                
+                <form onSubmit={handleSubmit} className="space-y-4">
+                    {/* Email */}
+                    <div>
+                        <label htmlFor="email" className="block text-sm font-medium text-gray-700 mb-1">
+                            Email
+                        </label>
+                        <input
+                            type="email"
+                            id="email"
+                            name="email"
+                            value={formData.email}
+                            onChange={handleChange}
+                            className={`w-full px-3 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 ${
+                                errors.email ? 'border-red-500' : 'border-gray-300'
+                            }`}
+                            placeholder="Nhập email"
+                        />
+                        {errors.email && (
+                            <p className="text-red-500 text-sm mt-1">{errors.email}</p>
+                        )}
+                    </div>
 
-        <div className="mt-4 text-center">
-          <p className="text-sm text-gray-600">
-            Chưa có tài khoản?{" "}
-            <button
-              onClick={() => navigate("/register")}
-              className="text-blue-500 hover:text-blue-600 font-medium"
-            >
-              Đăng ký ngay
-            </button>
-          </p>
+                    {/* Password */}
+                    <div>
+                        <label htmlFor="password" className="block text-sm font-medium text-gray-700 mb-1">
+                            Mật khẩu
+                        </label>
+                        <input
+                            type="password"
+                            id="password"
+                            name="password"
+                            value={formData.password}
+                            onChange={handleChange}
+                            className={`w-full px-3 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 ${
+                                errors.password ? 'border-red-500' : 'border-gray-300'
+                            }`}
+                            placeholder="Nhập mật khẩu"
+                        />
+                        {errors.password && (
+                            <p className="text-red-500 text-sm mt-1">{errors.password}</p>
+                        )}
+                    </div>
+
+                    {/* Submit Button */}
+                    <button
+                        type="submit"
+                        className="w-full bg-blue-500 hover:bg-blue-600 text-white font-semibold py-2 px-4 rounded-md transition duration-200"
+                    >
+                        Đăng nhập
+                    </button>
+                </form>
+                
+                <div className="mt-4 text-center">
+                    <p className="text-sm text-gray-600">
+                        Chưa có tài khoản?{" "}
+                        <button
+                            onClick={() => navigate("/register")}
+                            className="text-blue-500 hover:text-blue-600 font-medium"
+                        >
+                            Đăng ký ngay
+                        </button>
+                    </p>
+                </div>
+            </div>
         </div>
-      </div>
-    </div>
-  );
-};
+    );
+}
 
-LoginPage.propTypes = {};
+LoginPage.propTypes = {}
 
-export default LoginPage;
+export default LoginPage

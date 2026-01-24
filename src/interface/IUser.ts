@@ -1,15 +1,3 @@
-export interface IUser {
-  id: string;
-  name: string;
-  email: string;
-  password: string;
-  avatar: string;
-  gender: "male" | "female" | "other";
-  birthday: string;
-  phoneNumber: string;
-  createDate: number;
-  updateDate: number;
-}
+import type { User } from "../models";
 
-export type CreateUserData = Omit<IUser, "id" | "createDate" | "updateDate">;
-export type UpdateUserData = Partial<CreateUserData>;
+export type IUser = User;
