@@ -2,6 +2,7 @@ import axios, { AxiosError, type AxiosInstance } from "axios";
 import type { Post, User } from "../models";
 
 export const API_BASE_URL =
+  import.meta.env.VITE_API_BASE_URL ||
   "https://696dfe0ed7bacd2dd7154bc2.mockapi.io/post-app/v1";
 
 export const api: AxiosInstance = axios.create({
