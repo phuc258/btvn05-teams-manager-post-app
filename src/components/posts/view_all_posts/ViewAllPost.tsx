@@ -1,4 +1,8 @@
 import React from "react";
+import type { IPost } from "../../../interface/IPost";
+import type { IUser } from "../../../interface/IUser";
+import { getPosts, getUsers } from "../../../api/api";
+import { ThumbsUp } from "lucide-react";
 
 function ViewAllPost() {
   const [posts, setPosts] = React.useState<IPost[]>([]);
