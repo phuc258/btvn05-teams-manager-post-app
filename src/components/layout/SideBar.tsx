@@ -44,12 +44,6 @@ const SideBar = ({ open, onClose }: SideBarProps) => {
       path: "/",
     },
     {
-      id: "users",
-      label: "Users",
-      icon: <Users />,
-      path: "/users",
-    },
-    {
       id: "post",
       label: "Đăng bài",
       icon: <PlusIcon fill="currentColor" strokeWidth={1} />,
