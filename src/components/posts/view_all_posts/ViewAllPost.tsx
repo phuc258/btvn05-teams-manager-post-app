@@ -1,16 +1,17 @@
 import React from "react";
-import { ThumbsUp } from "lucide-react";
+import { MessageCircle, ThumbsUp } from "lucide-react";
 import { getPosts, getUsers } from "../../../api/api";
 import type { IUser } from "../../../interface/IUser";
 import type { IPost } from "../../../interface/IPost";
-import { Link } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
+
 
 function ViewAllPost() {
   const [posts, setPosts] = React.useState<IPost[]>([]);
   const [users, setUsers] = React.useState<IUser[]>([]);
   const [isLoading, setIsLoading] = React.useState<boolean>(false);
   const [error, setError] = React.useState<string | null>(null);
-
+  const navigate = useNavigate();
   const fetchPosts = async () => {
     setIsLoading(true);
     setError(null);
@@ -74,10 +75,16 @@ function ViewAllPost() {
                 return (
                   <div
                     key={post.id}
-                    className="overflow-hidden rounded-2xl bg-white shadow-sm ring-1 ring-gray-200"
+                    className="overflow-hidden rounded-2xl bg-white shadow-sm ring-1 ring-gray-200 cursor-pointer hover:shadow-md transition-shadow"
+                    onClick={() => navigate(`/posts/${post.id}/${post.slug}`)}
                   >
                     <div className="flex items-center justify-between px-4 py-3">
-                      <div className="flex items-center gap-3">
+                      <div className="flex items-center gap-3"
+                        onClick={(e) => {
+                              e.stopPropagation();
+                              navigate(`/users/${author?.id}`);
+                            }}
+                      >
                         {author?.avatar ? (
                           <img
                             src={author.avatar}
@@ -88,7 +95,12 @@ function ViewAllPost() {
                           <div className="h-9 w-9 rounded-full bg-gray-200" />
                         )}
                         <div>
-                          <div className="text-sm font-semibold">
+                          <div className="text-sm font-semibold hover:underline text-gray-900 cursor-pointer"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              navigate(`/users/${author?.id}`);
+                            }}
+                          >
                             {author?.name || "User"}
                           </div>
                           <div className="text-xs text-gray-400">
@@ -114,20 +126,27 @@ function ViewAllPost() {
 
                     <div className="px-4 py-3">
                       <div className="mb-2 flex items-center gap-2 text-sm text-gray-500">
-                        <ThumbsUp className="h-4 w-4 hover:text-gray-600 cursor-pointer" />
+                        <ThumbsUp className="h-4 w-4 hover:text-gray-600 cursor-pointer" 
+                          onClick={(e) => {
+                            e.stopPropagation();}
+                          }
+                        />
                         <span className="font-medium text-gray-700">
                           {post.likes || 0}
                         </span>
-                        <span>lượt thích</span>
+                        <MessageCircle className="h-4 w-4 hover:text-gray-600 cursor-pointer" 
+                          onClick={(e) => {
+                            e.stopPropagation();}
+                          }
+                        />
+                        <span className="font-medium text-gray-700">
+                          {0}
+                        </span> 
                       </div>
-                      <p className="text-sm text-gray-700">
-                        <Link
-                          to={`/posts/${post.id}/${post.slug}`}
-                          className="block text-sm text-gray-700 font-bold hover:underline"
-                        >
+                      <p className="text-xl text-black-900 font-semibold">                       
                           {post.title}
-                        </Link>
-                        <span className="mt-1 block text-sm text-gray-600 line-clamp-2">
+                        
+                        <span className="mt-1 block text-sm text-gray-700 line-clamp-2 font-normal">
                           {post.description}
                         </span>
                       </p>

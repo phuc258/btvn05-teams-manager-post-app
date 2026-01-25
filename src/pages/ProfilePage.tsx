@@ -1,14 +1,15 @@
 import { useState, useEffect, useMemo } from "react";
 import { ThumbsUp, MoreVertical, Edit, Trash2 } from "lucide-react";
-import { getPosts, getUsers, deletePost } from "../api/api";
+import { getPosts, deletePost, getUserById } from "../api/api";
 import type { IUser } from "../interface/IUser";
 import type { IPost } from "../interface/IPost";
 import EditPostModal from "../components/posts/EditPostModal";
 import CreatePostModal from "../components/posts/CreatePostModal";
+import {  useNavigate } from "react-router-dom";
 
 const ProfilePage = () => {
   const [posts, setPosts] = useState<IPost[]>([]);
-  const [users, setUsers] = useState<IUser[]>([]);
+  const [currentUser, setCurrentUser] = useState<IUser | null>(null);
   const [isLoading, setIsLoading] = useState<boolean>(false);
   const [error, setError] = useState<string | null>(null);
   const [editModalOpen, setEditModalOpen] = useState(false);
@@ -17,25 +18,26 @@ const ProfilePage = () => {
   const [deleteModalOpen, setDeleteModalOpen] = useState(false);
   const [postToDelete, setPostToDelete] = useState<IPost | null>(null);
   const [createPostModalOpen, setCreatePostModalOpen] = useState(false);
-
+  const user: string | null = localStorage.getItem("currentUser");
+  const userId = user ? JSON.parse(user).id : null;
+  const navigate = useNavigate();
   // Lấy userId từ currentUser trong localStorage
-  const getCurrentUserId = () => {
-    const currentUser = localStorage.getItem("currentUser");
-    if (currentUser) {
-      try {
-        const user = JSON.parse(currentUser);
-        return user.id || null;
-      } catch {
-        return null;
-      }
-    }
-    return null;
-  };
+  // const getCurrentUserId = () => {
+  //   const currentUser = localStorage.getItem("currentUser");
+  //   if (currentUser) {
+  //     try {
+  //       const user = JSON.parse(currentUser);
+  //       return user.id || null;
+  //     } catch {
+  //       return null;
+  //     }
+  //   }
+  //   return null;
+  // };
 
-  const currentUserId = getCurrentUserId();
 
   const fetchPosts = async () => {
-    if (!currentUserId) {
+    if (!userId) {
       return;
     }
 
@@ -43,9 +45,8 @@ const ProfilePage = () => {
     setError(null);
     try {
       const allPosts = await getPosts();
-
       const userPosts = allPosts.filter(
-        (post) => post.userId === currentUserId,
+        (post) => post.userId === userId,
       );
 
       setPosts(userPosts);
@@ -58,29 +59,31 @@ const ProfilePage = () => {
   };
 
   const fetchUsers = async () => {
+    if (!userId) return;
     try {
-      console.log("Calling getUsers...");
-      const response = await getUsers();
-      console.log("getUsers response:", response);
-      setUsers(response);
+      console.log("Calling getUserById...");
+      const response = await getUserById(userId);
+      console.log("getUserById response:", response);
+      setCurrentUser(response);
     } catch (err) {
-      console.error("Error fetching users:", err);
-      setError("Failed to fetch users");
+      console.error("Error fetching user:", err);
+      setError("Failed to fetch user");
     }
   };
 
   useEffect(() => {
     fetchPosts();
     fetchUsers();
-  }, [currentUserId]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [userId]);
 
   const userMap = useMemo(() => {
     const map = new Map<string, IUser>();
-    users.forEach((u) => {
-      if (u.id) map.set(u.id, u);
-    });
+    if (currentUser?.id) {
+      map.set(currentUser.id, currentUser);
+    }
     return map;
-  }, [users]);
+  }, [currentUser]);
 
   const handleEditClick = (post: IPost) => {
     setSelectedPost(post);
@@ -114,10 +117,74 @@ const ProfilePage = () => {
 
   return (
     <div className="min-h-screen bg-gray-50">
-      <div className="mx-auto max-w-xl px-4 py-6">
-        <div className="mb-6">
+      <div className="w-full max-w-4xl mx-auto flex gap-10 p-6 border-b border-gray-300">
+        <div className="relative w-36 h-36">
+          {currentUser?.avatar ? (
+            <img
+              src={currentUser.avatar}
+              alt={currentUser.name || "User avatar"}
+              className="w-full h-full rounded-full object-cover"
+            />
+          ) : (
+            <div className="w-full h-full rounded-full bg-gray-400 flex items-center justify-center">
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                className="w-12 h-12 text-white"
+                fill="none"
+                viewBox="0 0 24 24"
+                stroke="currentColor"
+              >
+                <path
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  strokeWidth={2}
+                  d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"
+                />
+              </svg>
+            </div>
+          )}
+
+         
+        </div>
+
+        <div className="flex flex-col gap-4 flex-1">
+          <div className="flex items-center gap-2">
+            <h2 className="text-xl font-semibold">
+              {currentUser?.name || "User"}
+            </h2>
+        
+          </div>
+          <div className="flex gap-6 text-sm">
+            <span><strong>{posts.length}</strong> posts</span>
+            <span><strong>94</strong> followers</span>
+            <span><strong>101</strong> following</span>
+          </div>
+
+          <p className="text-sm text-gray-600">
+            {currentUser?.email || "No email"}
+          </p>
+
+  
+          <div className="flex gap-4 mt-2">
+            <button className="px-6 py-2 rounded-lg bg-gray-300 hover:bg-gray-400 text-sm font-medium transition-colors cursor-pointer"
+              onClick={() => 
+                navigate(`/users/${userId}`)}
+            >
+              Chỉnh sửa
+            </button>
+            <button className="px-6 py-2 rounded-lg bg-gray-300 hover:bg-gray-400 text-sm font-medium transition-colors cursor-pointer"
+              onClick={() => 
+                navigate(`/archive/${userId}`)}
+            >
+              Xem lưu trữ
+            </button>
+          </div>
+        </div>
+      </div>
+       <div className="mb-6 ml-30 mt-10">
           <h1 className="text-2xl font-bold text-gray-900">Bài viết của tôi</h1>
         </div>
+      <div className="mx-auto max-w-xl px-4 py-6">
 
         {isLoading && <div className="text-sm text-gray-500">Đang tải...</div>}
 
@@ -205,7 +272,7 @@ const ProfilePage = () => {
                             <MoreVertical size={20} />
                           </button>
                           {showMenuId === post.id && (
-                            <div className="absolute right-0 top-8 bg-white rounded-lg shadow-lg border border-gray-200 z-10 min-w-[120px]">
+                            <div className="absolute right-0 top-8 bg-white rounded-lg shadow-lg border border-gray-200 z-10 min-w-30">
                               <button
                                 onClick={() => handleEditClick(post)}
                                 className="w-full px-4 py-2 text-left text-sm text-gray-700 hover:bg-gray-50 flex items-center gap-2"
