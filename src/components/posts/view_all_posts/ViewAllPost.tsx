@@ -3,6 +3,7 @@ import { ThumbsUp } from "lucide-react";
 import { getPosts, getUsers } from "../../../api/api";
 import type { IUser } from "../../../interface/IUser";
 import type { IPost } from "../../../interface/IPost";
+import { Link } from "react-router-dom";
 
 function ViewAllPost() {
   const [posts, setPosts] = React.useState<IPost[]>([]);
@@ -60,7 +61,11 @@ function ViewAllPost() {
           <div className="flex flex-col gap-6">
             {posts
               .filter((post) => post.status === "published")
-              .sort((a, b) => new Date(b.createAt).getTime() - new Date(a.createAt).getTime())
+              .sort(
+                (a, b) =>
+                  new Date(b.createAt).getTime() -
+                  new Date(a.createAt).getTime(),
+              )
               .map((post) => {
                 const author = post.userId
                   ? userMap.get(post.userId)
@@ -116,9 +121,12 @@ function ViewAllPost() {
                         <span>lượt thích</span>
                       </div>
                       <p className="text-sm text-gray-700">
-                        <span className="block text-base font-semibold text-gray-900">
+                        <Link
+                          to={`/posts/${post.id}/${post.slug}`}
+                          className="block text-sm text-gray-700 font-bold hover:underline"
+                        >
                           {post.title}
-                        </span>
+                        </Link>
                         <span className="mt-1 block text-sm text-gray-600 line-clamp-2">
                           {post.description}
                         </span>
