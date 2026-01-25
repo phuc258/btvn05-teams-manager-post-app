@@ -6,6 +6,7 @@ import {
   PlusIcon,
   Search,
   Users,
+  UserRound,
 } from "lucide-react";
 import React, { useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
@@ -60,6 +61,13 @@ const SideBar = ({ open, onClose }: SideBarProps) => {
       label: "Tài khoản",
       icon: <Users />,
       path: "/profile",
+    },
+
+    {
+      id: "users",
+      label: "Users",
+      icon: <UserRound />,
+      path: "/users",
     },
   ];
 
@@ -208,22 +216,17 @@ const SideBar = ({ open, onClose }: SideBarProps) => {
               </div>
               <div>
                 <h2 className="font-bold text-gray-900">BTVN_05</h2>
-                
               </div>
             </div>
           </div>
         </div>
 
         <div className="p-4 space-y-2 flex-1 overflow-y-auto flex-col justify-between">
-          <div className="px-4 py-2 text-xs font-semibold text-slate-400 uppercase tracking-wider">
-            
-          </div>
+          <div className="px-4 py-2 text-xs font-semibold text-slate-400 uppercase tracking-wider"></div>
           <nav className="space-y-2">
             {MenuItems.map((item) => renderMenuItem(item))}
           </nav>
-          <div className="px-4 py-2 text-xs font-semibold text-slate-400 uppercase tracking-wider">
-            
-          </div>
+          <div className="px-4 py-2 text-xs font-semibold text-slate-400 uppercase tracking-wider"></div>
 
           {/* <div className="border-t border-gray-100 mt-1 pt-1 ">
           
@@ -232,6 +235,9 @@ const SideBar = ({ open, onClose }: SideBarProps) => {
         <button
           className="flex w-full items-center justify-center gap-2 px-4 py-2 text-sm text-red-600 hover:bg-red-50 rounded-lg transition-all duration-200 hover:shadow-lg hover:-translate-y-0.5 focus:outline-none focus:ring-0 cursor-pointer"
           onClick={() => {
+            // Xóa thông tin đăng nhập khỏi localStorage
+            localStorage.removeItem("currentUser");
+            localStorage.setItem("isLoggedIn", "false");
             navigate("/login");
           }}
         >
@@ -244,10 +250,16 @@ const SideBar = ({ open, onClose }: SideBarProps) => {
           </div>
         </div>
       </aside>
-      
+
       {/* Search Modal */}
-      <SearchModal open={searchModalOpen} onClose={() => setSearchModalOpen(false)} />
-      <CreatePostModal open={createPostModalOpen} onClose={() => setCreatePostModalOpen(false)} />
+      <SearchModal
+        open={searchModalOpen}
+        onClose={() => setSearchModalOpen(false)}
+      />
+      <CreatePostModal
+        open={createPostModalOpen}
+        onClose={() => setCreatePostModalOpen(false)}
+      />
     </>
   );
 };
