@@ -9,6 +9,7 @@ import ProfilePage from '../pages/ProfilePage';
 import ViewAllPost from '../components/posts/view_all_posts/ViewAllPost';
 import UsersPage from '../pages/UserPage';
 import UserDetailPage from '../pages/UserDetailPage';
+import ViewDetailPost from '../components/posts/view_detail_post/ViewDetailPost';
 
 
 const MainRoute: React.FC = () => {
@@ -18,6 +19,7 @@ const MainRoute: React.FC = () => {
             <Route element={<ManagerRoute/>}>
                 <Route path="/dashboard" element={<Dashboard />} />
                 <Route path="/" element={<ViewAllPost />} />
+                 <Route path="/posts/:id/:slug" element={<ViewDetailPost />} />
                 <Route path="/profile" element={<ProfilePage/>} />
                 {/* User routes */}
                 <Route path="/users" element={<UsersPage />} />
