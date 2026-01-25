@@ -66,9 +66,15 @@ const LoginPage = () => {
         );
 
         if (user) {
-          // Lưu trạng thái đăng nhập
+          // Chỉ lưu thông tin cần thiết vào localStorage (loại bỏ sensitive data)
+          const safeUserData = {
+            id: user.id,
+            name: user.name,
+            email: user.email,
+            avatar: user.avatar,
+          };
           localStorage.setItem("isLoggedIn", "true");
-          localStorage.setItem("currentUser", JSON.stringify(user));
+          localStorage.setItem("currentUser", JSON.stringify(safeUserData));
 
           toast.success("Đăng nhập thành công!");
 
