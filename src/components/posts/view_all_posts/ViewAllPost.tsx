@@ -91,9 +91,6 @@ function ViewAllPost() {
                           </div>
                         </div>
                       </div>
-                      <button className="text-xl text-gray-400 hover:text-gray-600 cursor-pointer">
-                        ⋯
-                      </button>
                     </div>
 
                     <div className="w-full overflow-hidden bg-gray-100 max-h-80">
