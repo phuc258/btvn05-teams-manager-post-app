@@ -41,7 +41,9 @@ const UserDetailPage = () => {
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
   const [deleteCountdown, setDeleteCountdown] = useState(3);
   const [deleting, setDeleting] = useState(false);
-  const countdownIntervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
+  const countdownIntervalRef = useRef<ReturnType<typeof setInterval> | null>(
+    null,
+  );
 
   // Lấy thông tin user đang đăng nhập
   const getCurrentUser = () => {
@@ -57,7 +59,8 @@ const UserDetailPage = () => {
   };
 
   const currentUser = getCurrentUser();
-  const isOwnAccount = currentUser && user && String(currentUser.id) === String(user.id);
+  const isOwnAccount =
+    currentUser && user && String(currentUser.id) === String(user.id);
 
   const {
     register,
@@ -90,7 +93,9 @@ const UserDetailPage = () => {
         password: data.password || "",
         phoneNumber: data.phoneNumber || "",
         gender: data.gender || "other",
-        birthday: data.birthday ? new Date(data.birthday).toISOString().split("T")[0] : "",
+        birthday: data.birthday
+          ? new Date(data.birthday).toISOString().split("T")[0]
+          : "",
         avatar: data.avatar || "",
       });
     } catch (e: unknown) {
@@ -121,6 +126,7 @@ const UserDetailPage = () => {
     setError(null);
 
     try {
+      const currentTimestamp = Math.floor(Date.now() / 1000); // Unix timestamp hiện tại
       const updateData: UpdateUserData = {
         name: data.name,
         email: data.email,
@@ -131,12 +137,19 @@ const UserDetailPage = () => {
         avatar: data.avatar,
       };
 
-      await updateUser(id, updateData);
+      // Thêm updateDate khi gửi lên API
+
+      await updateUser(id, {
+        ...updateData,
+        updateDate: currentTimestamp,
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      } as any);
       toast.success("User updated successfully!");
       setIsEditing(false);
       await loadUser();
     } catch (e: unknown) {
-      const errorMessage = e instanceof Error ? e.message : "Failed to update user";
+      const errorMessage =
+        e instanceof Error ? e.message : "Failed to update user";
       setError(errorMessage);
       toast.error(errorMessage);
     } finally {
@@ -153,7 +166,9 @@ const UserDetailPage = () => {
         password: user.password || "",
         phoneNumber: user.phoneNumber || "",
         gender: user.gender || "other",
-        birthday: user.birthday ? new Date(user.birthday).toISOString().split("T")[0] : "",
+        birthday: user.birthday
+          ? new Date(user.birthday).toISOString().split("T")[0]
+          : "",
         avatar: user.avatar || "",
       });
     }
@@ -167,12 +182,12 @@ const UserDetailPage = () => {
     }
     setShowDeleteConfirm(true);
     setDeleteCountdown(3);
-    
+
     // Clear any existing interval
     if (countdownIntervalRef.current) {
       clearInterval(countdownIntervalRef.current);
     }
-    
+
     // Bắt đầu đếm ngược 3 giây
     countdownIntervalRef.current = setInterval(() => {
       setDeleteCountdown((prev) => {
@@ -214,15 +229,16 @@ const UserDetailPage = () => {
     try {
       await deleteUser(id);
       toast.success("Tài khoản đã được xóa thành công!");
-      
+
       // Xóa thông tin đăng nhập
       localStorage.removeItem("currentUser");
       localStorage.setItem("isLoggedIn", "false");
-      
+
       // Chuyển về trang đăng nhập
       navigate("/login");
     } catch (e: unknown) {
-      const errorMessage = e instanceof Error ? e.message : "Không thể xóa tài khoản";
+      const errorMessage =
+        e instanceof Error ? e.message : "Không thể xóa tài khoản";
       setError(errorMessage);
       toast.error(errorMessage);
       setDeleting(false);
@@ -323,7 +339,9 @@ const UserDetailPage = () => {
                   className="w-full rounded-lg border border-gray-200 bg-white px-4 py-2 outline-none focus:border-blue-500"
                 />
                 {errors.name && (
-                  <p className="mt-1 text-sm text-red-600">{errors.name.message}</p>
+                  <p className="mt-1 text-sm text-red-600">
+                    {errors.name.message}
+                  </p>
                 )}
               </div>
 
@@ -344,7 +362,9 @@ const UserDetailPage = () => {
                   className="w-full rounded-lg border border-gray-200 bg-white px-4 py-2 outline-none focus:border-blue-500"
                 />
                 {errors.email && (
-                  <p className="mt-1 text-sm text-red-600">{errors.email.message}</p>
+                  <p className="mt-1 text-sm text-red-600">
+                    {errors.email.message}
+                  </p>
                 )}
               </div>
 
@@ -374,7 +394,9 @@ const UserDetailPage = () => {
                   </button>
                 </div>
                 {errors.password && (
-                  <p className="mt-1 text-sm text-red-600">{errors.password.message}</p>
+                  <p className="mt-1 text-sm text-red-600">
+                    {errors.password.message}
+                  </p>
                 )}
               </div>
 
@@ -437,7 +459,7 @@ const UserDetailPage = () => {
                 </label>
                 <div className="text-gray-700">
                   {user.createDate
-                    ? new Date(user.createDate).toLocaleString()
+                    ? new Date(user.createDate * 1000).toLocaleString()
                     : "-"}
                 </div>
               </div>
@@ -447,7 +469,7 @@ const UserDetailPage = () => {
                 </label>
                 <div className="text-gray-700">
                   {user.updateDate
-                    ? new Date(user.updateDate).toLocaleString()
+                    ? new Date(user.updateDate * 1000).toLocaleString()
                     : "-"}
                 </div>
               </div>
@@ -494,11 +516,7 @@ const UserDetailPage = () => {
                 </button>
               }
             />
-            <Info
-              icon={<User />}
-              label="Gender"
-              value={user.gender || "-"}
-            />
+            <Info icon={<User />} label="Gender" value={user.gender || "-"} />
             <Info
               icon={<Calendar />}
               label="Birthday"
@@ -513,7 +531,7 @@ const UserDetailPage = () => {
               label="Created At"
               value={
                 user.createDate
-                  ? new Date(user.createDate).toLocaleString()
+                  ? new Date(user.createDate * 1000).toLocaleString()
                   : "-"
               }
             />
@@ -522,7 +540,7 @@ const UserDetailPage = () => {
               label="Updated At"
               value={
                 user.updateDate
-                  ? new Date(user.updateDate).toLocaleString()
+                  ? new Date(user.updateDate * 1000).toLocaleString()
                   : "-"
               }
             />
@@ -542,15 +560,18 @@ const UserDetailPage = () => {
                 Xác nhận xóa tài khoản
               </h3>
             </div>
-            
+
             <div className="mb-4">
               <p className="text-sm text-gray-600 mb-2">
-                Bạn có chắc chắn muốn xóa tài khoản của mình không? Hành động này không thể hoàn tác.
+                Bạn có chắc chắn muốn xóa tài khoản của mình không? Hành động
+                này không thể hoàn tác.
               </p>
               {deleteCountdown > 0 ? (
                 <div className="bg-yellow-50 border border-yellow-200 rounded-lg p-3">
                   <p className="text-sm text-yellow-800 font-medium">
-                    ⚠️ Vui lòng đợi <span className="font-bold text-lg">{deleteCountdown}</span> giây để xác nhận...
+                    ⚠️ Vui lòng đợi{" "}
+                    <span className="font-bold text-lg">{deleteCountdown}</span>{" "}
+                    giây để xác nhận...
                   </p>
                 </div>
               ) : (

@@ -4,6 +4,7 @@ import { getPosts, getUsers, deletePost } from "../api/api";
 import type { IUser } from "../interface/IUser";
 import type { IPost } from "../interface/IPost";
 import EditPostModal from "../components/posts/EditPostModal";
+import CreatePostModal from "../components/posts/CreatePostModal";
 
 const ProfilePage = () => {
   const [posts, setPosts] = useState<IPost[]>([]);
@@ -15,6 +16,7 @@ const ProfilePage = () => {
   const [showMenuId, setShowMenuId] = useState<string | null>(null);
   const [deleteModalOpen, setDeleteModalOpen] = useState(false);
   const [postToDelete, setPostToDelete] = useState<IPost | null>(null);
+  const [createPostModalOpen, setCreatePostModalOpen] = useState(false);
 
   // Lấy userId từ currentUser trong localStorage
   const getCurrentUserId = () => {
@@ -33,14 +35,22 @@ const ProfilePage = () => {
   const currentUserId = getCurrentUserId();
 
   const fetchPosts = async () => {
-    if (!currentUserId) return;
+    if (!currentUserId) {
+      return;
+    }
 
     setIsLoading(true);
     setError(null);
     try {
-      const response = await getPosts({ userId: currentUserId });
-      setPosts(response);
-    } catch {
+      const allPosts = await getPosts();
+
+      const userPosts = allPosts.filter(
+        (post) => post.userId === currentUserId,
+      );
+
+      setPosts(userPosts);
+    } catch (err) {
+      console.error("Error fetching posts:", err);
       setError("Failed to fetch posts");
     } finally {
       setIsLoading(false);
@@ -49,9 +59,12 @@ const ProfilePage = () => {
 
   const fetchUsers = async () => {
     try {
+      console.log("Calling getUsers...");
       const response = await getUsers();
+      console.log("getUsers response:", response);
       setUsers(response);
-    } catch {
+    } catch (err) {
+      console.error("Error fetching users:", err);
       setError("Failed to fetch users");
     }
   };
@@ -113,8 +126,34 @@ const ProfilePage = () => {
         {!isLoading && !error && (
           <div className="flex flex-col gap-6">
             {posts.length === 0 ? (
-              <div className="text-center py-12 text-gray-500">
-                Bạn chưa có bài viết nào
+              <div className="flex flex-col items-center justify-center py-16">
+                <div className="w-24 h-24 rounded-full bg-gray-100 flex items-center justify-center mb-4">
+                  <svg
+                    className="w-12 h-12 text-gray-400"
+                    fill="none"
+                    stroke="currentColor"
+                    viewBox="0 0 24 24"
+                  >
+                    <path
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      strokeWidth={2}
+                      d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"
+                    />
+                  </svg>
+                </div>
+                <h3 className="text-lg font-semibold text-gray-900 mb-2">
+                  Chưa có bài viết nào
+                </h3>
+                <p className="text-sm text-gray-500 mb-6 text-center max-w-sm">
+                  Hãy tạo bài viết đầu tiên của bạn để chia sẻ với mọi người
+                </p>
+                <button
+                  onClick={() => setCreatePostModalOpen(true)}
+                  className="px-6 py-2.5 bg-blue-600 hover:bg-blue-700 text-white text-sm font-medium rounded-lg transition-colors"
+                >
+                  Tạo bài viết
+                </button>
               </div>
             ) : (
               posts
@@ -282,6 +321,12 @@ const ProfilePage = () => {
           </div>
         </div>
       )}
+
+      {/* Create Post Modal */}
+      <CreatePostModal
+        open={createPostModalOpen}
+        onClose={() => setCreatePostModalOpen(false)}
+      />
 
       {/* Click outside to close menu */}
       {showMenuId && (
