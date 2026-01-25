@@ -7,6 +7,9 @@ import LoginPage from '../pages/LoginPage';
 import RegisterPage from '../pages/RegisterPage';
 import ProfilePage from '../pages/ProfilePage';
 import ViewAllPost from '../components/posts/view_all_posts/ViewAllPost';
+import UsersPage from '../pages/UserPage';
+import UserDetailPage from '../pages/UserDetailPage';
+
 
 const MainRoute: React.FC = () => {
   return (
@@ -16,6 +19,9 @@ const MainRoute: React.FC = () => {
                 <Route path="/dashboard" element={<Dashboard />} />
                 <Route path="/" element={<ViewAllPost />} />
                 <Route path="/profile" element={<ProfilePage/>} />
+                {/* User routes */}
+                <Route path="/users" element={<UsersPage />} />
+                <Route path="/users/:id" element={<UserDetailPage />} />
             </Route>
 
             <Route path="/login" element={<LoginPage />} />
