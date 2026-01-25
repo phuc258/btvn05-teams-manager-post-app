@@ -1,6 +1,6 @@
 import { useState, useEffect, useMemo } from "react";
-import { ThumbsUp, MoreVertical, Edit } from "lucide-react";
-import { getPosts, getUsers } from "../api/api";
+import { ThumbsUp, MoreVertical, Edit, Trash2 } from "lucide-react";
+import { getPosts, getUsers, deletePost } from "../api/api";
 import type { IUser } from "../interface/IUser";
 import type { IPost } from "../interface/IPost";
 import EditPostModal from "../components/posts/EditPostModal";
@@ -13,12 +13,28 @@ const ProfilePage = () => {
   const [editModalOpen, setEditModalOpen] = useState(false);
   const [selectedPost, setSelectedPost] = useState<IPost | null>(null);
   const [showMenuId, setShowMenuId] = useState<string | null>(null);
+  const [deleteModalOpen, setDeleteModalOpen] = useState(false);
+  const [postToDelete, setPostToDelete] = useState<IPost | null>(null);
 
-  const currentUserId = localStorage.getItem("userId");
+  // Lấy userId từ currentUser trong localStorage
+  const getCurrentUserId = () => {
+    const currentUser = localStorage.getItem("currentUser");
+    if (currentUser) {
+      try {
+        const user = JSON.parse(currentUser);
+        return user.id || null;
+      } catch {
+        return null;
+      }
+    }
+    return null;
+  };
+
+  const currentUserId = getCurrentUserId();
 
   const fetchPosts = async () => {
     if (!currentUserId) return;
-    
+
     setIsLoading(true);
     setError(null);
     try {
@@ -59,6 +75,26 @@ const ProfilePage = () => {
     setShowMenuId(null);
   };
 
+  const handleDeleteClick = (post: IPost) => {
+    setPostToDelete(post);
+    setDeleteModalOpen(true);
+    setShowMenuId(null);
+  };
+
+  const handleConfirmDelete = async () => {
+    if (!postToDelete?.id) return;
+
+    try {
+      await deletePost(postToDelete.id);
+      setDeleteModalOpen(false);
+      setPostToDelete(null);
+      fetchPosts();
+    } catch (err) {
+      console.error("Error deleting post:", err);
+      setError("Failed to delete post");
+    }
+  };
+
   const handlePostUpdated = () => {
     fetchPosts();
   };
@@ -82,7 +118,11 @@ const ProfilePage = () => {
               </div>
             ) : (
               posts
-                .sort((a, b) => new Date(b.createAt).getTime() - new Date(a.createAt).getTime())
+                .sort(
+                  (a, b) =>
+                    new Date(b.createAt).getTime() -
+                    new Date(a.createAt).getTime(),
+                )
                 .map((post) => {
                   const author = post.userId
                     ? userMap.get(post.userId)
@@ -115,7 +155,11 @@ const ProfilePage = () => {
                         </div>
                         <div className="relative">
                           <button
-                            onClick={() => setShowMenuId(showMenuId === post.id ? null : post.id || null)}
+                            onClick={() =>
+                              setShowMenuId(
+                                showMenuId === post.id ? null : post.id || null,
+                              )
+                            }
                             className="text-gray-400 hover:text-gray-600 cursor-pointer p-1"
                             title="Tùy chọn"
                           >
@@ -129,6 +173,13 @@ const ProfilePage = () => {
                               >
                                 <Edit size={16} />
                                 <span>Chỉnh sửa</span>
+                              </button>
+                              <button
+                                onClick={() => handleDeleteClick(post)}
+                                className="w-full px-4 py-2 text-left text-sm text-red-600 hover:bg-red-50 flex items-center gap-2"
+                              >
+                                <Trash2 size={16} />
+                                <span>Xóa</span>
                               </button>
                             </div>
                           )}
@@ -167,12 +218,16 @@ const ProfilePage = () => {
                         </p>
                         {post.status && (
                           <div className="mt-2">
-                            <span className={`text-xs px-2 py-1 rounded ${
-                              post.status === "published" 
-                                ? "bg-green-100 text-green-700" 
-                                : "bg-gray-100 text-gray-700"
-                            }`}>
-                              {post.status === "published" ? "Công khai" : "Riêng tư"}
+                            <span
+                              className={`text-xs px-2 py-1 rounded ${
+                                post.status === "published"
+                                  ? "bg-green-100 text-green-700"
+                                  : "bg-gray-100 text-gray-700"
+                              }`}
+                            >
+                              {post.status === "published"
+                                ? "Công khai"
+                                : "Riêng tư"}
                             </span>
                           </div>
                         )}
@@ -194,6 +249,39 @@ const ProfilePage = () => {
         post={selectedPost}
         onPostUpdated={handlePostUpdated}
       />
+
+      {/* Delete Confirmation Modal */}
+      {deleteModalOpen && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center backdrop-blur-sm bg-black/30">
+          <div className="bg-white rounded-lg shadow-xl max-w-md w-full mx-4 p-6">
+            <h3 className="text-xl font-semibold text-gray-900 mb-3">
+              Xác nhận xóa
+            </h3>
+            <p className="text-gray-600 mb-6">
+              Bạn có chắc chắn muốn xóa bài viết "
+              <strong>{postToDelete?.title}</strong>" không? Hành động này không
+              thể hoàn tác.
+            </p>
+            <div className="flex gap-3 justify-end">
+              <button
+                onClick={() => {
+                  setDeleteModalOpen(false);
+                  setPostToDelete(null);
+                }}
+                className="px-4 py-2 text-sm font-medium text-gray-700 bg-gray-100 hover:bg-gray-200 rounded-lg transition-colors"
+              >
+                Hủy
+              </button>
+              <button
+                onClick={handleConfirmDelete}
+                className="px-4 py-2 text-sm font-medium text-white bg-red-600 hover:bg-red-700 rounded-lg transition-colors"
+              >
+                Xóa
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* Click outside to close menu */}
       {showMenuId && (
