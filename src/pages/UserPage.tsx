@@ -34,6 +34,9 @@ const UsersPage = () => {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
+  const currentUser = JSON.parse(localStorage.getItem("currentUser") || "{}");
+  const currentUserId = String(currentUser?.id || "");
+
   const keyword = useMemo(
     () => keywordFromUrl.trim().toLowerCase(),
     [keywordFromUrl]
@@ -94,23 +97,18 @@ const UsersPage = () => {
 
   return (
     <div className="space-y-6">
-      {/* Header */}
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <h1 className="text-2xl font-semibold text-gray-900">Users</h1>
-          <p className="text-sm text-gray-500">
-            Manage users and view details
-          </p>
+          <p className="text-sm text-gray-500">Manage users and view details</p>
         </div>
 
-        {/* Small stat pill */}
         <div className="inline-flex items-center gap-2 rounded-xl border border-gray-200 bg-white px-4 py-2 text-sm text-gray-700 shadow-sm">
           <UsersIcon size={16} className="text-gray-400" />
           {loading ? "Loading..." : `${filteredUsers.length} user(s)`}
         </div>
       </div>
 
-      {/* Search */}
       <form
         onSubmit={handleSubmit(onSubmit)}
         className="rounded-2xl border border-gray-200 bg-white p-4 shadow-sm"
@@ -146,7 +144,6 @@ const UsersPage = () => {
           </div>
         </div>
 
-        {/* Filter hint */}
         {keyword && (
           <div className="mt-3 text-sm text-gray-500">
             Filtering by: <span className="font-medium">{keywordFromUrl}</span>
@@ -160,9 +157,7 @@ const UsersPage = () => {
         </div>
       )}
 
-      {/* List */}
       <div className="rounded-2xl border border-gray-200 bg-white shadow-sm">
-        {/* Desktop table */}
         <div className="hidden md:block">
           <table className="w-full">
             <thead>
@@ -177,8 +172,14 @@ const UsersPage = () => {
             <tbody>
               {filteredUsers.map((u) => {
                 const initials = getInitials(u.name);
+                const canView =
+                  currentUserId && String(u.id) === String(currentUserId);
+
                 return (
-                  <tr key={u.id} className="border-t border-gray-100 hover:bg-gray-50">
+                  <tr
+                    key={u.id}
+                    className="border-t border-gray-100 hover:bg-gray-50"
+                  >
                     <td className="px-6 py-4">
                       <div className="flex items-center gap-3">
                         <div className="h-10 w-10 rounded-full bg-blue-600 text-white flex items-center justify-center font-bold">
@@ -188,9 +189,7 @@ const UsersPage = () => {
                           <div className="font-semibold text-gray-900">
                             {u.name}
                           </div>
-                          <div className="text-xs text-gray-500">
-                            ID: {u.id}
-                          </div>
+                          <div className="text-xs text-gray-500">ID: {u.id}</div>
                         </div>
                       </div>
                     </td>
@@ -202,12 +201,16 @@ const UsersPage = () => {
                     </td>
 
                     <td className="px-6 py-4 text-right">
-                      <Link
-                        to={`/users/${u.id}`}
-                        className="inline-flex items-center rounded-xl border border-gray-200 bg-white px-3 py-2 text-sm text-gray-700 hover:bg-gray-50"
-                      >
-                        View
-                      </Link>
+                      {canView ? (
+                        <Link
+                          to={`/users/${u.id}`}
+                          className="inline-flex items-center rounded-xl border border-gray-200 bg-white px-3 py-2 text-sm text-gray-700 hover:bg-gray-50"
+                        >
+                          View
+                        </Link>
+                      ) : (
+                        <span className="text-xs text-gray-400">—</span>
+                      )}
                     </td>
                   </tr>
                 );
@@ -239,11 +242,13 @@ const UsersPage = () => {
           </table>
         </div>
 
-        {/* Mobile cards */}
         <div className="md:hidden">
           <div className="divide-y divide-gray-100">
             {filteredUsers.map((u) => {
               const initials = getInitials(u.name);
+              const canView =
+                currentUserId && String(u.id) === String(currentUserId);
+
               return (
                 <div key={u.id} className="p-5">
                   <div className="flex items-start justify-between gap-4">
@@ -268,12 +273,16 @@ const UsersPage = () => {
                       </div>
                     </div>
 
-                    <Link
-                      to={`/users/${u.id}`}
-                      className="shrink-0 rounded-xl border border-gray-200 bg-white px-3 py-2 text-sm text-gray-700 hover:bg-gray-50"
-                    >
-                      View
-                    </Link>
+                    {canView ? (
+                      <Link
+                        to={`/users/${u.id}`}
+                        className="shrink-0 rounded-xl border border-gray-200 bg-white px-3 py-2 text-sm text-gray-700 hover:bg-gray-50"
+                      >
+                        View
+                      </Link>
+                    ) : (
+                      <span className="shrink-0 text-xs text-gray-400">—</span>
+                    )}
                   </div>
                 </div>
               );
