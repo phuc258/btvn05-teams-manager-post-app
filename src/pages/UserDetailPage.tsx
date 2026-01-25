@@ -1,6 +1,5 @@
-/* eslint-disable @typescript-eslint/no-explicit-any */
-import { useEffect, useState } from "react";
-import { Link, useParams } from "react-router-dom";
+import { useEffect, useState, useRef } from "react";
+import { Link, useParams, useNavigate } from "react-router-dom";
 import { useForm } from "react-hook-form";
 import {
   Mail,
@@ -14,8 +13,9 @@ import {
   Edit,
   Save,
   X,
+  Trash2,
 } from "lucide-react";
-import { getUserById, updateUser } from "../api/api";
+import { getUserById, updateUser, deleteUser } from "../api/api";
 import type { IUser, UpdateUserData } from "../interface/IUser";
 import { toast } from "sonner";
 
@@ -31,12 +31,33 @@ type UpdateUserForm = {
 
 const UserDetailPage = () => {
   const { id } = useParams();
+  const navigate = useNavigate();
   const [user, setUser] = useState<IUser | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [showPassword, setShowPassword] = useState(false);
   const [isEditing, setIsEditing] = useState(false);
   const [updating, setUpdating] = useState(false);
+  const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
+  const [deleteCountdown, setDeleteCountdown] = useState(3);
+  const [deleting, setDeleting] = useState(false);
+  const countdownIntervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
+
+  // Lấy thông tin user đang đăng nhập
+  const getCurrentUser = () => {
+    const currentUserStr = localStorage.getItem("currentUser");
+    if (currentUserStr) {
+      try {
+        return JSON.parse(currentUserStr);
+      } catch {
+        return null;
+      }
+    }
+    return null;
+  };
+
+  const currentUser = getCurrentUser();
+  const isOwnAccount = currentUser && user && String(currentUser.id) === String(user.id);
 
   const {
     register,
@@ -81,7 +102,17 @@ const UserDetailPage = () => {
 
   useEffect(() => {
     loadUser();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [id]);
+
+  // Cleanup interval on unmount
+  useEffect(() => {
+    return () => {
+      if (countdownIntervalRef.current) {
+        clearInterval(countdownIntervalRef.current);
+      }
+    };
+  }, []);
 
   const onSubmit = async (data: UpdateUserForm) => {
     if (!id) return;
@@ -129,6 +160,76 @@ const UserDetailPage = () => {
     setError(null);
   };
 
+  const handleDeleteClick = () => {
+    if (!isOwnAccount) {
+      toast.error("Bạn chỉ có thể xóa tài khoản của chính mình!");
+      return;
+    }
+    setShowDeleteConfirm(true);
+    setDeleteCountdown(3);
+    
+    // Clear any existing interval
+    if (countdownIntervalRef.current) {
+      clearInterval(countdownIntervalRef.current);
+    }
+    
+    // Bắt đầu đếm ngược 3 giây
+    countdownIntervalRef.current = setInterval(() => {
+      setDeleteCountdown((prev) => {
+        if (prev <= 1) {
+          if (countdownIntervalRef.current) {
+            clearInterval(countdownIntervalRef.current);
+            countdownIntervalRef.current = null;
+          }
+          return 0;
+        }
+        return prev - 1;
+      });
+    }, 1000);
+  };
+
+  const handleCancelDelete = () => {
+    setShowDeleteConfirm(false);
+    setDeleteCountdown(3);
+    if (countdownIntervalRef.current) {
+      clearInterval(countdownIntervalRef.current);
+      countdownIntervalRef.current = null;
+    }
+  };
+
+  const handleConfirmDelete = async () => {
+    if (!id || !isOwnAccount) {
+      toast.error("Bạn chỉ có thể xóa tài khoản của chính mình!");
+      return;
+    }
+
+    if (deleteCountdown > 0) {
+      toast.warning(`Vui lòng đợi ${deleteCountdown} giây để xác nhận!`);
+      return;
+    }
+
+    setDeleting(true);
+    setError(null);
+
+    try {
+      await deleteUser(id);
+      toast.success("Tài khoản đã được xóa thành công!");
+      
+      // Xóa thông tin đăng nhập
+      localStorage.removeItem("currentUser");
+      localStorage.setItem("isLoggedIn", "false");
+      
+      // Chuyển về trang đăng nhập
+      navigate("/login");
+    } catch (e: unknown) {
+      const errorMessage = e instanceof Error ? e.message : "Không thể xóa tài khoản";
+      setError(errorMessage);
+      toast.error(errorMessage);
+      setDeleting(false);
+      setShowDeleteConfirm(false);
+    }
+  };
+
   if (loading)
     return <div className="py-12 text-center text-gray-500">Loading user…</div>;
 
@@ -166,12 +267,22 @@ const UserDetailPage = () => {
 
         <div className="flex items-center gap-2">
           {!isEditing ? (
-            <button
-              onClick={() => setIsEditing(true)}
-              className="inline-flex items-center gap-2 rounded-lg bg-blue-600 px-4 py-2 text-sm text-white hover:bg-blue-700"
-            >
-              <Edit size={16} /> Edit
-            </button>
+            <>
+              <button
+                onClick={() => setIsEditing(true)}
+                className="inline-flex items-center gap-2 rounded-lg bg-blue-600 px-4 py-2 text-sm text-white hover:bg-blue-700"
+              >
+                <Edit size={16} /> Edit
+              </button>
+              {isOwnAccount && (
+                <button
+                  onClick={handleDeleteClick}
+                  className="inline-flex items-center gap-2 rounded-lg bg-red-600 px-4 py-2 text-sm text-white hover:bg-red-700"
+                >
+                  <Trash2 size={16} /> Xóa tài khoản
+                </button>
+              )}
+            </>
           ) : null}
           <Link
             to="/users"
@@ -418,6 +529,58 @@ const UserDetailPage = () => {
           </div>
         )}
       </div>
+
+      {/* Delete Confirmation Modal */}
+      {showDeleteConfirm && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-50">
+          <div className="bg-white rounded-lg shadow-xl max-w-md w-full mx-4 p-6">
+            <div className="flex items-center gap-3 mb-4">
+              <div className="shrink-0 w-10 h-10 rounded-full bg-red-100 flex items-center justify-center">
+                <Trash2 className="text-red-600" size={20} />
+              </div>
+              <h3 className="text-lg font-semibold text-gray-900">
+                Xác nhận xóa tài khoản
+              </h3>
+            </div>
+            
+            <div className="mb-4">
+              <p className="text-sm text-gray-600 mb-2">
+                Bạn có chắc chắn muốn xóa tài khoản của mình không? Hành động này không thể hoàn tác.
+              </p>
+              {deleteCountdown > 0 ? (
+                <div className="bg-yellow-50 border border-yellow-200 rounded-lg p-3">
+                  <p className="text-sm text-yellow-800 font-medium">
+                    ⚠️ Vui lòng đợi <span className="font-bold text-lg">{deleteCountdown}</span> giây để xác nhận...
+                  </p>
+                </div>
+              ) : (
+                <div className="bg-red-50 border border-red-200 rounded-lg p-3">
+                  <p className="text-sm text-red-800 font-medium">
+                    ✓ Bạn có thể xác nhận xóa tài khoản ngay bây giờ
+                  </p>
+                </div>
+              )}
+            </div>
+
+            <div className="flex gap-3 justify-end">
+              <button
+                onClick={handleCancelDelete}
+                disabled={deleting}
+                className="px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed"
+              >
+                Hủy
+              </button>
+              <button
+                onClick={handleConfirmDelete}
+                disabled={deleteCountdown > 0 || deleting}
+                className="px-4 py-2 text-sm font-medium text-white bg-red-600 rounded-lg hover:bg-red-700 disabled:opacity-50 disabled:cursor-not-allowed"
+              >
+                {deleting ? "Đang xóa..." : "Xác nhận xóa"}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 };
