@@ -6,6 +6,7 @@ import {
   PlusIcon,
   Search,
   Users,
+  UserRound,
 } from "lucide-react";
 import React, { useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
@@ -61,6 +62,14 @@ const SideBar = ({ open, onClose }: SideBarProps) => {
       icon: <Users />,
       path: "/profile",
     },
+
+    {
+    id: "users",
+    label: "Users",
+    icon: <UserRound />,
+    path: "/users",
+    },
+
   ];
 
   const isActive = (path?: string) => {
