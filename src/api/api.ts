@@ -1,89 +1,92 @@
-import axios from "axios";
-import type { IUser, CreateUserData, UpdateUserData } from "../interface/IUser";
-import type { IPost, CreatePostData, UpdatePostData } from "../interface/IPost";
+import axios, { AxiosError, type AxiosInstance } from "axios";
+import type { Post, User } from "../models";
 
-// Tạo axios instance với cấu hình mặc định
-const api = axios.create({
-  timeout: 10000,
+export const API_BASE_URL =
+  import.meta.env.VITE_API_BASE_URL ||
+  "https://696dfe0ed7bacd2dd7154bc2.mockapi.io/post-app/v1";
+
+export const api: AxiosInstance = axios.create({
+  baseURL: API_BASE_URL,
+  timeout: 15000,
   headers: {
     "Content-Type": "application/json",
   },
 });
 
-const USER_URL = import.meta.env.VITE_USER_URL;
-const POST_URL = import.meta.env.VITE_POST_URL;
+api.interceptors.request.use(
+  (config) => {
+    const token = localStorage.getItem("accessToken");
+    if (token) {
+      config.headers = config.headers ?? {};
+      config.headers.Authorization = `Bearer ${token}`;
+    }
+    return config;
+  },
+  (error) => Promise.reject(error)
+);
 
-// ============= USER API =============
+api.interceptors.response.use(
+  (response) => response,
+  (error: AxiosError) => {
+    if (error.response?.status === 404) {
+      return Promise.resolve({ ...error.response, data: [] });
+    }
 
-// Lấy danh sách user
-export const getUsers = async (): Promise<IUser[]> => {
-  const response = await api.get<IUser[]>(USER_URL);
-  return response.data;
+    const message =
+      (error.response?.data as any)?.message ||
+      error.message ||
+      "Request failed";
+
+    return Promise.reject(new Error(message));
+  }
+);
+
+export type ListParams = { search?: string };
+
+export const getUsers = async (params?: ListParams) => {
+  const res = await api.get<User[]>("/User", { params });
+  return res.data;
 };
 
-// Lấy user theo ID
-export const getUserById = async (id: string | number): Promise<IUser> => {
-  const response = await api.get<IUser>(`${USER_URL}/${id}`);
-  return response.data;
+export const getUserById = async (id: string) => {
+  const res = await api.get<User>(`/User/${id}`);
+  return res.data;
 };
 
-// Tạo user mới
-export const createUser = async (userData: CreateUserData): Promise<IUser> => {
-  const response = await api.post<IUser>(USER_URL, userData);
-  return response.data;
+export const createUser = async (payload: Omit<User, "id">) => {
+  const res = await api.post<User>("/User", payload);
+  return res.data;
 };
 
-// Cập nhật user
-export const updateUser = async (
-  id: string | number,
-  userData: UpdateUserData,
-): Promise<IUser> => {
-  const response = await api.put<IUser>(`${USER_URL}/${id}`, userData);
-  return response.data;
+export const updateUser = async (id: string, payload: Partial<User>) => {
+  const res = await api.put<User>(`/User/${id}`, payload);
+  return res.data;
 };
 
-// Xóa user
-export const deleteUser = async (id: string | number): Promise<IUser> => {
-  const response = await api.delete<IUser>(`${USER_URL}/${id}`);
-  return response.data;
+export const deleteUser = async (id: string) => {
+  await api.delete(`/User/${id}`);
 };
 
-// ============= POST API =============
-
-// Lấy danh sách post (có thể tìm kiếm và lọc theo userId)
-export const getPosts = async (params?: {
-  search?: string;
-  userId?: string | number;
-}): Promise<IPost[]> => {
-  const response = await api.get<IPost[]>(POST_URL, { params });
-  return response.data;
+export const getPosts = async (params?: ListParams & { userId?: string }) => {
+  const res = await api.get<Post[]>("/Post", { params });
+  return res.data;
 };
 
-// Lấy post theo ID
-export const getPostById = async (id: string | number): Promise<IPost> => {
-  const response = await api.get<IPost>(`${POST_URL}/${id}`);
-  return response.data;
+export const getPostById = async (id: string) => {
+  const res = await api.get<Post>(`/Post/${id}`);
+  return res.data;
 };
 
-// Tạo post mới
-export const createPost = async (postData: CreatePostData): Promise<IPost> => {
-  const response = await api.post<IPost>(POST_URL, postData);
-  return response.data;
+export const createPost = async (payload: Omit<Post, "id">) => {
+  const res = await api.post<Post>("/Post", payload);
+  return res.data;
 };
 
-// Cập nhật post
-export const updatePost = async (
-  id: string | number,
-  postData: UpdatePostData,
-): Promise<IPost> => {
-  const response = await api.put<IPost>(`${POST_URL}/${id}`, postData);
-  return response.data;
+export const updatePost = async (id: string, payload: Partial<Post>) => {
+  const res = await api.put<Post>(`/Post/${id}`, payload);
+  return res.data;
 };
 
-// Xóa post
-export const deletePost = async (id: string | number): Promise<IPost> => {
-  const response = await api.delete<IPost>(`${POST_URL}/${id}`);
-  return response.data;
+export const deletePost = async (id: string) => {
+  await api.delete(`/Post/${id}`);
 };
-
-export default api;
