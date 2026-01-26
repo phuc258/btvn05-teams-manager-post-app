@@ -9,18 +9,17 @@ const SideBarRight = () => {
   const user = JSON.parse(localStorage.getItem("currentUser") || "{}");
   const navigate = useNavigate();
 
-  const fetchUsers = async () => {
-    try {
-      const response = await getUsers();
-      if (response) {
-        setUsers(response);
-      }
-    } catch (error) {
-      console.error("Failed to fetch users:", error);
-    }
-  };
-
   useEffect(() => {
+    const fetchUsers = async () => {
+      try {
+        const response = await getUsers();
+        if (response) {
+          setUsers(response);
+        }
+      } catch (error) {
+        console.error("Failed to fetch users:", error);
+      }
+    };
     fetchUsers();
   }, []);
 
@@ -38,7 +37,7 @@ const SideBarRight = () => {
                   <img
                     src={user.avatar}
                     alt={user.name || "User avatar"}
-                    className="w-full h-full object-cover"
+                    className="w-full h-full object-cover rounded-full"
                     onError={(e) => (e.currentTarget.style.display = "none")}
                   />
                 ) : (
@@ -69,14 +68,14 @@ const SideBarRight = () => {
               <div
                 key={u.id}
                 className="flex items-center gap-3 p-2 rounded-lg hover:bg-gray-100 cursor-pointer"
-                onClick={() => navigate(`/users/${u.id}`)}
+                onClick={() => navigate(`/profile/${u.id}`)}
               >
                 <div className="w-8 h-8 rounded-full flex items-center justify-center text-white font-bold text-lg shadow-md overflow-hidden">
                   {u.avatar ? (
                     <img
                       src={u.avatar}
                       alt={u.name || "User avatar"}
-                      className="w-full h-full object-cover"
+                      className="w-full h-full object-cover rounded-full"
                       onError={(e) => (e.currentTarget.style.display = "none")}
                     />
                   ) : (

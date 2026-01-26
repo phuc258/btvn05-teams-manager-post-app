@@ -111,12 +111,9 @@ const SearchModal: React.FC<SearchModalProps> = ({ open, onClose }) => {
             )}
             {users.map((u) => (
               <Link
-
-              // Sửa lại navigate ở đây
+                // Sửa lại navigate ở đây
                 key={u.id}
-                to={`/users/${u.id}`}
-
-                
+                to={`/profile/${u.id}`}
                 className="flex items-center gap-3 rounded-lg border border-gray-200 p-3 hover:bg-gray-50"
                 onClick={() => {
                   setQuery("");
