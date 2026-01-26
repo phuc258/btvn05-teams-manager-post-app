@@ -1,15 +1,15 @@
 import React from "react";
-import { Link, useParams } from "react-router-dom";
-import { getPostById, getPosts, getUserById } from "../../../api/api";
+import { useParams, useNavigate } from "react-router-dom";
+import { getPostById, getUserById } from "../../../api/api";
 import type { IPost } from "../../../interface/IPost";
 import type { IUser } from "../../../interface/IUser";
-import { ThumbsUp } from "lucide-react";
+import { ThumbsUp, ArrowLeft } from "lucide-react";
 
 const ViewDetailPost: React.FC = () => {
   const { id } = useParams();
+  const navigate = useNavigate();
   const [post, setPost] = React.useState<IPost | null>(null);
   const [author, setAuthor] = React.useState<IUser | null>(null);
-  const [userPosts, setUserPosts] = React.useState<IPost[]>([]);
   const [isLoading, setIsLoading] = React.useState(false);
   const [error, setError] = React.useState<string | null>(null);
 
@@ -26,21 +26,12 @@ const ViewDetailPost: React.FC = () => {
         if (data?.userId) {
           const u = await getUserById(data.userId);
           setAuthor(u);
-
-          const list = await getPosts({ userId: data.userId });
-          setUserPosts(
-            list.filter(
-              (p) => p.userId === data.userId && p.id !== data.id,
-            ),
-          );
         } else {
           setAuthor(null);
-          setUserPosts([]);
         }
       } catch {
         setPost(null);
         setAuthor(null);
-        setUserPosts([]);
         setError("Không thể tải chi tiết bài viết");
       } finally {
         setIsLoading(false);
@@ -57,6 +48,13 @@ const ViewDetailPost: React.FC = () => {
   return (
     <div className="min-h-screen bg-gray-50">
       <div className="mx-auto max-w-4xl px-4 py-6">
+        <button
+          onClick={() => navigate(-1)}
+          className="mb-4 inline-flex items-center gap-2 rounded-lg border border-gray-200 bg-white px-4 py-2 text-sm hover:bg-gray-50 transition-colors"
+        >
+          <ArrowLeft size={16} /> Back
+        </button>
+
         <div className="overflow-hidden rounded-2xl bg-white shadow-sm ring-1 ring-gray-200">
           <div className="flex items-center gap-3 px-4 py-3">
             {author?.avatar ? (
@@ -78,18 +76,24 @@ const ViewDetailPost: React.FC = () => {
             </div>
           </div>
 
+          <div className="px-4">
+            <p className="text-xl text-black-900 font-semibold">
+              {post.title}
+
+              <span className="mt-1 mb-2 block text-sm text-gray-700 line-clamp-2 font-normal">
+                {post.description}
+              </span>
+            </p>
+          </div>
+
           <div className="w-full bg-gray-100">
             {post.imageUrl ? (
               <img
                 src={post.imageUrl}
                 alt={post.title}
-                className="h-[480px] w-full object-cover"
+                className="h-120 w-full object-cover"
               />
-            ) : (
-              <div className="flex h-[480px] items-center justify-center text-gray-400">
-                No image
-              </div>
-            )}
+            ) : null}
           </div>
 
           <div className="px-4 py-4">
@@ -98,18 +102,11 @@ const ViewDetailPost: React.FC = () => {
               <span className="font-medium text-gray-700">
                 {post.likes || 0}
               </span>
-              <span>lượt thích</span>
             </div>
-            <h2 className="text-lg font-semibold text-gray-900">
-              {post.title}
-            </h2>
-            <p className="mt-2 text-sm text-gray-700 whitespace-pre-line">
-              {post.description}
-            </p>
           </div>
         </div>
 
-        <div className="mt-6">
+        {/* <div className="mt-6">
           <div className="mb-3 text-sm font-semibold text-gray-900">
             Bài viết khác của {author?.name || "User"}
           </div>
@@ -123,6 +120,15 @@ const ViewDetailPost: React.FC = () => {
                 to={`/posts/${p.id}/${p.slug}`}
                 className="overflow-hidden rounded-xl bg-white ring-1 ring-gray-200"
               >
+                <div className="px-4">
+                  <p className="text-xl text-black-900 font-semibold">
+                    {post.title}
+
+                    <span className="mt-1 mb-2 block text-sm text-gray-700 line-clamp-2 font-normal">
+                      {post.description}
+                    </span>
+                  </p>
+                </div>
                 <div className="h-40 w-full bg-gray-100">
                   {p.imageUrl ? (
                     <img
@@ -130,24 +136,12 @@ const ViewDetailPost: React.FC = () => {
                       alt={p.title}
                       className="h-full w-full object-cover"
                     />
-                  ) : (
-                    <div className="flex h-full items-center justify-center text-gray-400">
-                      No image
-                    </div>
-                  )}
-                </div>
-                <div className="px-3 py-3">
-                  <div className="text-sm font-semibold text-gray-900 line-clamp-1">
-                    {p.title}
-                  </div>
-                  <div className="mt-1 text-xs text-gray-500 line-clamp-2">
-                    {p.description}
-                  </div>
+                  ) : null}
                 </div>
               </Link>
             ))}
           </div>
-        </div>
+        </div> */}
       </div>
     </div>
   );

@@ -5,11 +5,12 @@ import type { IUser } from "../interface/IUser";
 import type { IPost } from "../interface/IPost";
 import EditPostModal from "../components/posts/EditPostModal";
 import CreatePostModal from "../components/posts/CreatePostModal";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useParams } from "react-router-dom";
 
 const ProfilePage = () => {
+  const { userId: urlUserId } = useParams<{ userId?: string }>();
   const [posts, setPosts] = useState<IPost[]>([]);
-  const [currentUser, setCurrentUser] = useState<IUser | null>(null);
+  const [profileUser, setProfileUser] = useState<IUser | null>(null);
   const [isLoading, setIsLoading] = useState<boolean>(false);
   const [error, setError] = useState<string | null>(null);
   const [editModalOpen, setEditModalOpen] = useState(false);
@@ -19,24 +20,15 @@ const ProfilePage = () => {
   const [postToDelete, setPostToDelete] = useState<IPost | null>(null);
   const [createPostModalOpen, setCreatePostModalOpen] = useState(false);
   const user: string | null = localStorage.getItem("currentUser");
-  const userId = user ? JSON.parse(user).id : null;
+  const loggedInUserId = user ? JSON.parse(user).id : null;
   const navigate = useNavigate();
-  // Lấy userId từ currentUser trong localStorage
-  // const getCurrentUserId = () => {
-  //   const currentUser = localStorage.getItem("currentUser");
-  //   if (currentUser) {
-  //     try {
-  //       const user = JSON.parse(currentUser);
-  //       return user.id || null;
-  //     } catch {
-  //       return null;
-  //     }
-  //   }
-  //   return null;
-  // };
+
+  // Xác định user nào đang được xem
+  const displayUserId = urlUserId || loggedInUserId;
+  const isOwnProfile = !urlUserId || urlUserId === loggedInUserId;
 
   const fetchPosts = async () => {
-    if (!userId) {
+    if (!displayUserId) {
       return;
     }
 
@@ -44,7 +36,11 @@ const ProfilePage = () => {
     setError(null);
     try {
       const allPosts = await getPosts();
-      const userPosts = allPosts.filter((post) => post.userId === userId);
+      let userPosts = allPosts.filter((post) => post.userId === displayUserId);
+
+      if (!isOwnProfile) {
+        userPosts = userPosts.filter((post) => post.status === "published");
+      }
 
       setPosts(userPosts);
     } catch (err) {
@@ -56,12 +52,10 @@ const ProfilePage = () => {
   };
 
   const fetchUsers = async () => {
-    if (!userId) return;
+    if (!displayUserId) return;
     try {
-      console.log("Calling getUserById...");
-      const response = await getUserById(userId);
-      console.log("getUserById response:", response);
-      setCurrentUser(response);
+      const response = await getUserById(displayUserId);
+      setProfileUser(response);
     } catch (err) {
       console.error("Error fetching user:", err);
       setError("Failed to fetch user");
@@ -72,15 +66,15 @@ const ProfilePage = () => {
     fetchPosts();
     fetchUsers();
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [userId]);
+  }, [displayUserId, urlUserId]);
 
   const userMap = useMemo(() => {
     const map = new Map<string, IUser>();
-    if (currentUser?.id) {
-      map.set(currentUser.id, currentUser);
+    if (profileUser?.id) {
+      map.set(profileUser.id, profileUser);
     }
     return map;
-  }, [currentUser]);
+  }, [profileUser]);
 
   const handleEditClick = (post: IPost) => {
     setSelectedPost(post);
@@ -113,13 +107,13 @@ const ProfilePage = () => {
   };
 
   return (
-    <div className="min-h-screen bg-gray-50">
+    <div className="min-h-screen  bg-gray-50">
       <div className="w-full max-w-4xl mx-auto flex gap-10 p-6 border-b border-gray-300">
         <div className="relative w-36 h-36">
-          {currentUser?.avatar ? (
+          {profileUser?.avatar ? (
             <img
-              src={currentUser.avatar}
-              alt={currentUser.name || "User avatar"}
+              src={profileUser.avatar}
+              alt={profileUser.name || "User avatar"}
               className="w-full h-full rounded-full object-cover"
             />
           ) : (
@@ -145,43 +139,37 @@ const ProfilePage = () => {
         <div className="flex flex-col gap-4 flex-1">
           <div className="flex items-center gap-2">
             <h2 className="text-xl font-semibold">
-              {currentUser?.name || "User"}
+              {profileUser?.name || "User"}
             </h2>
           </div>
           <div className="flex gap-6 text-sm">
             <span>
               <strong>{posts.length}</strong> posts
             </span>
-            <span>
-              <strong>94</strong> followers
-            </span>
-            <span>
-              <strong>101</strong> following
-            </span>
           </div>
 
           <p className="text-sm text-gray-600">
-            {currentUser?.email || "No email"}
+            {profileUser?.email || "No email"}
           </p>
 
-          <div className="flex gap-4 mt-2">
-            <button
-              className="px-6 py-2 rounded-lg bg-gray-300 hover:bg-gray-400 text-sm font-medium transition-colors cursor-pointer"
-              onClick={() => navigate(`/users/${userId}`)}
-            >
-              Chỉnh sửa
-            </button>
-            {/* <button className="px-6 py-2 rounded-lg bg-gray-300 hover:bg-gray-400 text-sm font-medium transition-colors cursor-pointer"
-              onClick={() => 
-                navigate(`/archive/${userId}`)}
-            >
-              Xem lưu trữ
-            </button> */}
-          </div>
+          {isOwnProfile && (
+            <div className="flex gap-4 mt-2">
+              <button
+                className="px-6 py-2 rounded-lg bg-gray-300 hover:bg-gray-400 text-sm font-medium transition-colors cursor-pointer"
+                onClick={() => navigate(`/users/${loggedInUserId}`)}
+              >
+                Chỉnh sửa
+              </button>
+            </div>
+          )}
         </div>
       </div>
       <div className="mb-6 ml-30 mt-10">
-        <h1 className="text-2xl font-bold text-gray-900">Bài viết của tôi</h1>
+        <h1 className="text-2xl font-bold text-gray-900">
+          {isOwnProfile
+            ? "Bài viết của tôi"
+            : `Bài viết của ${profileUser?.name || "người dùng"}`}
+        </h1>
       </div>
       <div className="mx-auto max-w-xl px-4 py-6">
         {isLoading && <div className="text-sm text-gray-500">Đang tải...</div>}
@@ -211,14 +199,18 @@ const ProfilePage = () => {
                   Chưa có bài viết nào
                 </h3>
                 <p className="text-sm text-gray-500 mb-6 text-center max-w-sm">
-                  Hãy tạo bài viết đầu tiên của bạn để chia sẻ với mọi người
+                  {isOwnProfile
+                    ? "Hãy tạo bài viết đầu tiên của bạn để chia sẻ với mọi người"
+                    : "Người dùng này chưa có bài viết nào"}
                 </p>
-                <button
-                  onClick={() => setCreatePostModalOpen(true)}
-                  className="px-6 py-2.5 bg-blue-600 hover:bg-blue-700 text-white text-sm font-medium rounded-lg transition-colors"
-                >
-                  Tạo bài viết
-                </button>
+                {isOwnProfile && (
+                  <button
+                    onClick={() => setCreatePostModalOpen(true)}
+                    className="px-6 py-2.5 bg-blue-600 hover:bg-blue-700 text-white text-sm font-medium rounded-lg transition-colors"
+                  >
+                    Tạo bài viết
+                  </button>
+                )}
               </div>
             ) : (
               posts
@@ -257,37 +249,51 @@ const ProfilePage = () => {
                             </div>
                           </div>
                         </div>
-                        <div className="relative">
-                          <button
-                            onClick={() =>
-                              setShowMenuId(
-                                showMenuId === post.id ? null : post.id || null,
-                              )
-                            }
-                            className="text-gray-400 hover:text-gray-600 cursor-pointer p-1"
-                            title="Tùy chọn"
-                          >
-                            <MoreVertical size={20} />
-                          </button>
-                          {showMenuId === post.id && (
-                            <div className="absolute right-0 top-8 bg-white rounded-lg shadow-lg border border-gray-200 z-10 min-w-30">
-                              <button
-                                onClick={() => handleEditClick(post)}
-                                className="w-full px-4 py-2 text-left text-sm text-gray-700 hover:bg-gray-50 flex items-center gap-2"
-                              >
-                                <Edit size={16} />
-                                <span>Chỉnh sửa</span>
-                              </button>
-                              <button
-                                onClick={() => handleDeleteClick(post)}
-                                className="w-full px-4 py-2 text-left text-sm text-red-600 hover:bg-red-50 flex items-center gap-2"
-                              >
-                                <Trash2 size={16} />
-                                <span>Xóa</span>
-                              </button>
-                            </div>
-                          )}
-                        </div>
+                        {isOwnProfile && (
+                          <div className="relative">
+                            <button
+                              onClick={() =>
+                                setShowMenuId(
+                                  showMenuId === post.id
+                                    ? null
+                                    : post.id || null,
+                                )
+                              }
+                              className="text-gray-400 hover:text-gray-600 cursor-pointer p-1"
+                              title="Tùy chọn"
+                            >
+                              <MoreVertical size={20} />
+                            </button>
+                            {showMenuId === post.id && (
+                              <div className="absolute right-0 top-8 bg-white rounded-lg shadow-lg border border-gray-200 z-10 min-w-30">
+                                <button
+                                  onClick={() => handleEditClick(post)}
+                                  className="w-full px-4 py-2 text-left text-sm text-gray-700 hover:bg-gray-50 flex items-center gap-2"
+                                >
+                                  <Edit size={16} />
+                                  <span>Chỉnh sửa</span>
+                                </button>
+                                <button
+                                  onClick={() => handleDeleteClick(post)}
+                                  className="w-full px-4 py-2 text-left text-sm text-red-600 hover:bg-red-50 flex items-center gap-2"
+                                >
+                                  <Trash2 size={16} />
+                                  <span>Xóa</span>
+                                </button>
+                              </div>
+                            )}
+                          </div>
+                        )}
+                      </div>
+
+                      <div className="px-4">
+                        <p className="text-xl text-black-900 font-semibold">
+                          {post.title}
+
+                          <span className="mt-1 mb-2 block text-sm text-gray-700 line-clamp-2 font-normal">
+                            {post.description}
+                          </span>
+                        </p>
                       </div>
 
                       <div className="w-full overflow-hidden bg-gray-100 max-h-80">
@@ -297,11 +303,7 @@ const ProfilePage = () => {
                             alt={post.title}
                             className="h-full w-full object-cover"
                           />
-                        ) : (
-                          <div className="flex h-80 items-center justify-center text-gray-400">
-                            No image
-                          </div>
-                        )}
+                        ) : null}
                       </div>
 
                       <div className="px-4 py-3">
@@ -310,16 +312,8 @@ const ProfilePage = () => {
                           <span className="font-medium text-gray-700">
                             {post.likes || 0}
                           </span>
-                          <span>lượt thích</span>
                         </div>
-                        <p className="text-sm text-gray-700">
-                          <span className="block text-base font-semibold text-gray-900">
-                            {post.title}
-                          </span>
-                          <span className="mt-1 block text-sm text-gray-600 line-clamp-2">
-                            {post.description}
-                          </span>
-                        </p>
+
                         {post.status && (
                           <div className="mt-2">
                             <span

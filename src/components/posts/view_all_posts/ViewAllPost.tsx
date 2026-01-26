@@ -1,10 +1,9 @@
 import React from "react";
-import { MessageCircle, ThumbsUp } from "lucide-react";
+import { ThumbsUp } from "lucide-react";
 import { getPosts, getUsers } from "../../../api/api";
 import type { IUser } from "../../../interface/IUser";
 import type { IPost } from "../../../interface/IPost";
 import { useNavigate } from "react-router-dom";
-
 
 function ViewAllPost() {
   const [posts, setPosts] = React.useState<IPost[]>([]);
@@ -79,11 +78,12 @@ function ViewAllPost() {
                     onClick={() => navigate(`/posts/${post.id}/${post.slug}`)}
                   >
                     <div className="flex items-center justify-between px-4 py-3">
-                      <div className="flex items-center gap-3"
+                      <div
+                        className="flex items-center gap-3"
                         onClick={(e) => {
-                              e.stopPropagation();
-                              navigate(`/users/${author?.id}`);
-                            }}
+                          e.stopPropagation();
+                          navigate(`/users/${author?.id}`);
+                        }}
                       >
                         {author?.avatar ? (
                           <img
@@ -95,7 +95,8 @@ function ViewAllPost() {
                           <div className="h-9 w-9 rounded-full bg-gray-200" />
                         )}
                         <div>
-                          <div className="text-sm font-semibold hover:underline text-gray-900 cursor-pointer"
+                          <div
+                            className="text-sm font-semibold hover:underline text-gray-900 cursor-pointer"
                             onClick={(e) => {
                               e.stopPropagation();
                               navigate(`/users/${author?.id}`);
@@ -110,6 +111,16 @@ function ViewAllPost() {
                       </div>
                     </div>
 
+                    <div className="px-4">
+                      <p className="text-xl text-black-900 font-semibold">
+                        {post.title}
+
+                        <span className="mt-1 mb-2 block text-sm text-gray-700 line-clamp-2 font-normal">
+                          {post.description}
+                        </span>
+                      </p>
+                    </div>
+
                     <div className="w-full overflow-hidden bg-gray-100 max-h-80">
                       {post.imageUrl ? (
                         <img
@@ -117,39 +128,21 @@ function ViewAllPost() {
                           alt={post.title}
                           className="h-full w-full object-cover"
                         />
-                      ) : (
-                        <div className="flex h-80 items-center justify-center text-gray-400">
-                          No image
-                        </div>
-                      )}
+                      ) : null}
                     </div>
 
                     <div className="px-4 py-3">
                       <div className="mb-2 flex items-center gap-2 text-sm text-gray-500">
-                        <ThumbsUp className="h-4 w-4 hover:text-gray-600 cursor-pointer" 
+                        <ThumbsUp
+                          className="h-4 w-4 hover:text-gray-600 cursor-pointer"
                           onClick={(e) => {
-                            e.stopPropagation();}
-                          }
+                            e.stopPropagation();
+                          }}
                         />
                         <span className="font-medium text-gray-700">
                           {post.likes || 0}
                         </span>
-                        <MessageCircle className="h-4 w-4 hover:text-gray-600 cursor-pointer" 
-                          onClick={(e) => {
-                            e.stopPropagation();}
-                          }
-                        />
-                        <span className="font-medium text-gray-700">
-                          {0}
-                        </span> 
                       </div>
-                      <p className="text-xl text-black-900 font-semibold">                       
-                          {post.title}
-                        
-                        <span className="mt-1 block text-sm text-gray-700 line-clamp-2 font-normal">
-                          {post.description}
-                        </span>
-                      </p>
                     </div>
                   </div>
                 );

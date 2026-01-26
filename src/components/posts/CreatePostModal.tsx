@@ -21,6 +21,7 @@ const CreatePostModal = ({
     imageUrl: "",
     videoUrl: "",
     status: "published",
+    likes: 0,
     createAt: new Date().toISOString(),
   });
 
@@ -98,13 +99,13 @@ const CreatePostModal = ({
     setError("");
 
     try {
-      const videoUrl = await uploadImageToCloudinary(file); 
+      const videoUrl = await uploadImageToCloudinary(file);
       setFormData((prev) => ({
         ...prev,
         videoUrl,
       }));
       setVideoPreview(videoUrl);
-      setImagePreview(""); 
+      setImagePreview("");
     } catch (err) {
       setError("Upload video thất bại. Vui lòng thử lại.");
       console.error("Upload error:", err);
@@ -131,13 +132,14 @@ const CreatePostModal = ({
         userId,
         createAt: new Date().toISOString(),
       });
-     
+
       setFormData({
         title: "",
         description: "",
         imageUrl: "",
         videoUrl: "",
         status: "published",
+        likes: 0,
         createAt: new Date().toISOString(),
       });
       setImagePreview("");
@@ -183,8 +185,10 @@ const CreatePostModal = ({
               <div className="w-10 h-10 rounded-full bg-gray-400" />
             )}
             <div>
-              <p className="font-medium text-gray-900">{currentUser?.name || "User"}</p>
-              
+              <p className="font-medium text-gray-900">
+                {currentUser?.name || "User"}
+              </p>
+
               {/* Custom Status Dropdown */}
               <div className="relative">
                 <button
@@ -204,8 +208,16 @@ const CreatePostModal = ({
                       <span>Chỉ mình tôi</span>
                     </>
                   )}
-                  <svg className="w-3 h-3 ml-0.5" fill="currentColor" viewBox="0 0 20 20">
-                    <path fillRule="evenodd" d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z" clipRule="evenodd" />
+                  <svg
+                    className="w-3 h-3 ml-0.5"
+                    fill="currentColor"
+                    viewBox="0 0 20 20"
+                  >
+                    <path
+                      fillRule="evenodd"
+                      d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z"
+                      clipRule="evenodd"
+                    />
                   </svg>
                 </button>
 
@@ -227,11 +239,15 @@ const CreatePostModal = ({
                           <Globe size={16} className="text-gray-700" />
                         </div>
                         <div className="text-left flex-1">
-                          <p className="text-sm font-medium text-gray-900">Công khai</p>
-                          <p className="text-xs text-gray-500">Ai cũng có thể xem</p>
+                          <p className="text-sm font-medium text-gray-900">
+                            Công khai
+                          </p>
+                          <p className="text-xs text-gray-500">
+                            Ai cũng có thể xem
+                          </p>
                         </div>
                       </button>
-                      
+
                       <button
                         type="button"
                         title="Riêng tư"
@@ -247,8 +263,12 @@ const CreatePostModal = ({
                           <Lock size={16} className="text-gray-700" />
                         </div>
                         <div className="text-left flex-1">
-                          <p className="text-sm font-medium text-gray-900">Chỉ mình tôi</p>
-                          <p className="text-xs text-gray-500">Chỉ bạn có thể xem</p>
+                          <p className="text-sm font-medium text-gray-900">
+                            Chỉ mình tôi
+                          </p>
+                          <p className="text-xs text-gray-500">
+                            Chỉ bạn có thể xem
+                          </p>
                         </div>
                       </button>
                     </div>
@@ -303,7 +323,9 @@ const CreatePostModal = ({
                 </button>
                 {uploadingImage && (
                   <div className="absolute inset-0 bg-white/80 flex items-center justify-center">
-                    <div className="text-gray-900 text-sm font-medium">Đang tải ảnh...</div>
+                    <div className="text-gray-900 text-sm font-medium">
+                      Đang tải ảnh...
+                    </div>
                   </div>
                 )}
               </div>
@@ -332,7 +354,9 @@ const CreatePostModal = ({
                 </button>
                 {uploadingVideo && (
                   <div className="absolute inset-0 bg-white/80 flex items-center justify-center">
-                    <div className="text-gray-900 text-sm font-medium">Đang tải video...</div>
+                    <div className="text-gray-900 text-sm font-medium">
+                      Đang tải video...
+                    </div>
                   </div>
                 )}
               </div>
@@ -341,7 +365,9 @@ const CreatePostModal = ({
 
           <div className="px-4 pb-4">
             <div className="flex items-center justify-between border border-gray-200 rounded-lg px-3 py-2 bg-gray-50">
-              <span className="text-sm text-gray-700 font-medium">Thêm vào bài viết của bạn</span>
+              <span className="text-sm text-gray-700 font-medium">
+                Thêm vào bài viết của bạn
+              </span>
               <div className="flex gap-3">
                 {/* Image Upload */}
                 <input
@@ -354,7 +380,11 @@ const CreatePostModal = ({
                   aria-label="Tải ảnh lên"
                   className="hidden"
                 />
-                <label htmlFor="imageUploadInput" className="cursor-pointer" title="Tải ảnh lên">
+                <label
+                  htmlFor="imageUploadInput"
+                  className="cursor-pointer"
+                  title="Tải ảnh lên"
+                >
                   <Image
                     className="text-green-500 hover:text-green-600 transition-colors"
                     size={20}
@@ -372,14 +402,16 @@ const CreatePostModal = ({
                   aria-label="Tải video lên"
                   className="hidden"
                 />
-                <label htmlFor="videoUploadInput" className="cursor-pointer" title="Tải video lên">
+                <label
+                  htmlFor="videoUploadInput"
+                  className="cursor-pointer"
+                  title="Tải video lên"
+                >
                   <Video
                     className="text-red-500 hover:text-red-600 transition-colors"
                     size={20}
                   />
                 </label>
-
-                
               </div>
             </div>
           </div>
@@ -387,10 +419,18 @@ const CreatePostModal = ({
           <div className="px-4 pb-4">
             <button
               type="submit"
-              disabled={!formData.title?.trim() || loading || uploadingImage || uploadingVideo}
+              disabled={
+                !formData.title?.trim() ||
+                loading ||
+                uploadingImage ||
+                uploadingVideo
+              }
               className={`w-full py-2.5 rounded-lg font-semibold transition
                 ${
-                  formData.title?.trim() && !loading && !uploadingImage && !uploadingVideo
+                  formData.title?.trim() &&
+                  !loading &&
+                  !uploadingImage &&
+                  !uploadingVideo
                     ? "bg-blue-500 hover:bg-blue-600 text-white"
                     : "bg-gray-300 cursor-not-allowed text-gray-500"
                 }`}
