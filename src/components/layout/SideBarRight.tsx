@@ -69,7 +69,7 @@ const SideBarRight = () => {
               <div
                 key={u.id}
                 className="flex items-center gap-3 p-2 rounded-lg hover:bg-gray-100 cursor-pointer"
-                onClick={() => (window.location.href = `/users/${u.id}`)}
+                onClick={() => navigate(`/users/${u.id}`)}
               >
                 <div className="w-8 h-8 rounded-full flex items-center justify-center text-white font-bold text-lg shadow-md overflow-hidden">
                   {u.avatar ? (
