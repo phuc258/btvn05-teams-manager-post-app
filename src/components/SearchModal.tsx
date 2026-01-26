@@ -3,6 +3,7 @@ import { X } from "lucide-react";
 import type { IUser } from "../interface/IUser";
 import type { IPost } from "../interface/IPost";
 import { getPosts, getUsers } from "../api/api";
+import { Link } from "react-router-dom";
 interface SearchModalProps {
   open: boolean;
   onClose: () => void;
@@ -11,20 +12,22 @@ interface SearchModalProps {
 const SearchModal: React.FC<SearchModalProps> = ({ open, onClose }) => {
   const [query, setQuery] = React.useState("");
   const [posts, setPosts] = React.useState<IPost[]>([]);
-    const [users, setUsers] = React.useState<IUser[]>([]);
+  const [users, setUsers] = React.useState<IUser[]>([]);
   const [isLoading, setIsLoading] = React.useState(false);
   const [error, setError] = React.useState<string | null>(null);
-  const [validationError, setValidationError] = React.useState<string | null>(null);
+  const [validationError, setValidationError] = React.useState<string | null>(
+    null,
+  );
 
-
-  const fetchPosts = async () => {
+  const fetchPosts = async (search: string) => {
     setIsLoading(true);
     setError(null);
     try {
-       const response = await getPosts();
-      setPosts(response)
+      const response = await getPosts({ search });
+      setPosts(response);
     } catch {
-      setError("Failed to fetch posts");
+      setPosts([]);
+      setError("Không có kết quả tìm kiếm");
     } finally {
       setIsLoading(false);
     }
@@ -35,15 +38,27 @@ const SearchModal: React.FC<SearchModalProps> = ({ open, onClose }) => {
       const response = await getUsers();
       setUsers(response);
     } catch {
-      setError("Failed to fetch users");
+      setError("Không có kết quả tìm kiếm");
     }
   };
+
   React.useEffect(() => {
     if (open) {
-      fetchPosts();
       fetchUsers();
     }
   }, [open]);
+
+  React.useEffect(() => {
+    if (!open) return;
+    const q = query.trim();
+    if (!q) {
+      setPosts([]);
+      setError(null);
+      return;
+    }
+    if (q.length < 3) return;
+    fetchPosts(q);
+  }, [open, query]);
 
   const userMap = React.useMemo(() => {
     const map = new Map<string, IUser>();
@@ -51,25 +66,14 @@ const SearchModal: React.FC<SearchModalProps> = ({ open, onClose }) => {
     return map;
   }, [users]);
 
-  const results = React.useMemo(() => {
-    const q = query.trim().toLowerCase();
-    if (!q) return [];
-    return posts.filter((p) => {
-      const authorName = p.userId ? userMap.get(p.userId)?.name || "" : "";
-      return (
-        (p.title || "").toLowerCase().includes(q) ||
-        authorName.toLowerCase().includes(q)
-      );
-    });
-  }, [query, posts, userMap]);
-
   const handleChange = (value: string) => {
-  const v = value.trimStart();
-  setQuery(v);
-  if (v.length === 0) setValidationError(null);
-  else if (v.length < 3) setValidationError("Nhập ít nhất 3 ký tự");
-  else setValidationError(null);
-};
+    const v = value.trimStart();
+    setQuery(v);
+
+    if (v.length === 0) setValidationError(null);
+    else if (v.length < 3) setValidationError("");
+    else setValidationError(null);
+  };
 
   return (
     <>
@@ -120,7 +124,9 @@ const SearchModal: React.FC<SearchModalProps> = ({ open, onClose }) => {
           )}
         </div>
 
-        {isLoading && <div className="px-4 text-sm text-gray-500">Loading...</div>}
+        {isLoading && (
+          <div className="px-4 text-sm text-gray-500">Loading...</div>
+        )}
         {error && <div className="px-4 text-sm text-red-500">{error}</div>}
 
         {!isLoading && !error && (
@@ -128,22 +134,28 @@ const SearchModal: React.FC<SearchModalProps> = ({ open, onClose }) => {
             <div className="px-4 text-[black] font-semibold">Recent</div>
             <div className="px-4 text-sm text-gray-500">
               {!query && "No recent searches."}
-              {query && results.length === 0 && "No results."}
+              {query && posts.length === 0 && "No results."}
             </div>
             <div className="px-4 mt-2 space-y-3">
-              {results.map((p) => {
-                const authorName = p.userId ? userMap.get(p.userId)?.name : "User";
+              {posts.map((p) => {
+                const authorName = p.userId
+                  ? userMap.get(p.userId)?.name
+                  : "User";
                 return (
-                  <div key={p.id} className="rounded-lg border border-gray-200 p-3">
+                   <Link
+                    key={p.id}
+                    to={`/posts/${p.id}/${p.slug}`}
+                    className="block rounded-lg border border-gray-200 p-3 hover:bg-gray-50"
+                    onClick={onClose}
+                  >
                     <div className="text-sm font-semibold text-gray-900">
                       {p.title || "Untitled"}
                     </div>
                     <div className="text-xs text-gray-500">{authorName}</div>
-                  </div>
+                  </Link>
                 );
               })}
             </div>
-            
           </>
         )}
       </div>

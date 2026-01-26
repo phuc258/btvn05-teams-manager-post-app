@@ -176,6 +176,7 @@ const EditPostModal = ({ open, onClose, post, onPostUpdated }: EditPostModalProp
                     Trạng Thái
                   </label>
                   <select
+                    title="Trạng Thái"
                     name="status"
                     value={formData.status}
                     onChange={handleChange}
