@@ -2,7 +2,7 @@ import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { Eye, EyeOff } from "lucide-react";
 import { createUser, getUsers } from "../api/api";
-import { toast } from "../utils/toastConfig";
+import { toast } from "sonner";
 import {
   validateRegisterForm,
   hasErrors,
