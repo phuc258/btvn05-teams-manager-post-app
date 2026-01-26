@@ -5,7 +5,7 @@ import type { IUser } from "../interface/IUser";
 import type { IPost } from "../interface/IPost";
 import EditPostModal from "../components/posts/EditPostModal";
 import CreatePostModal from "../components/posts/CreatePostModal";
-import {  useNavigate } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
 
 const ProfilePage = () => {
   const [posts, setPosts] = useState<IPost[]>([]);
@@ -35,7 +35,6 @@ const ProfilePage = () => {
   //   return null;
   // };
 
-
   const fetchPosts = async () => {
     if (!userId) {
       return;
@@ -45,9 +44,7 @@ const ProfilePage = () => {
     setError(null);
     try {
       const allPosts = await getPosts();
-      const userPosts = allPosts.filter(
-        (post) => post.userId === userId,
-      );
+      const userPosts = allPosts.filter((post) => post.userId === userId);
 
       setPosts(userPosts);
     } catch (err) {
@@ -143,8 +140,6 @@ const ProfilePage = () => {
               </svg>
             </div>
           )}
-
-         
         </div>
 
         <div className="flex flex-col gap-4 flex-1">
@@ -152,40 +147,43 @@ const ProfilePage = () => {
             <h2 className="text-xl font-semibold">
               {currentUser?.name || "User"}
             </h2>
-        
           </div>
           <div className="flex gap-6 text-sm">
-            <span><strong>{posts.length}</strong> posts</span>
-            <span><strong>94</strong> followers</span>
-            <span><strong>101</strong> following</span>
+            <span>
+              <strong>{posts.length}</strong> posts
+            </span>
+            <span>
+              <strong>94</strong> followers
+            </span>
+            <span>
+              <strong>101</strong> following
+            </span>
           </div>
 
           <p className="text-sm text-gray-600">
             {currentUser?.email || "No email"}
           </p>
 
-  
           <div className="flex gap-4 mt-2">
-            <button className="px-6 py-2 rounded-lg bg-gray-300 hover:bg-gray-400 text-sm font-medium transition-colors cursor-pointer"
-              onClick={() => 
-                navigate(`/users/${userId}`)}
+            <button
+              className="px-6 py-2 rounded-lg bg-gray-300 hover:bg-gray-400 text-sm font-medium transition-colors cursor-pointer"
+              onClick={() => navigate(`/users/${userId}`)}
             >
               Chỉnh sửa
             </button>
-            <button className="px-6 py-2 rounded-lg bg-gray-300 hover:bg-gray-400 text-sm font-medium transition-colors cursor-pointer"
+            {/* <button className="px-6 py-2 rounded-lg bg-gray-300 hover:bg-gray-400 text-sm font-medium transition-colors cursor-pointer"
               onClick={() => 
                 navigate(`/archive/${userId}`)}
             >
               Xem lưu trữ
-            </button>
+            </button> */}
           </div>
         </div>
       </div>
-       <div className="mb-6 ml-30 mt-10">
-          <h1 className="text-2xl font-bold text-gray-900">Bài viết của tôi</h1>
-        </div>
+      <div className="mb-6 ml-30 mt-10">
+        <h1 className="text-2xl font-bold text-gray-900">Bài viết của tôi</h1>
+      </div>
       <div className="mx-auto max-w-xl px-4 py-6">
-
         {isLoading && <div className="text-sm text-gray-500">Đang tải...</div>}
 
         {error && <div className="text-sm text-red-500">{error}</div>}
