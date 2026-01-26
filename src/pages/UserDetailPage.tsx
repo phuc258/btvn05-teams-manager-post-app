@@ -282,7 +282,7 @@ const UserDetailPage = () => {
         </div>
 
         <div className="flex items-center gap-2">
-          {!isEditing ? (
+          {!isEditing && isOwnAccount ? (
             <>
               <button
                 onClick={() => setIsEditing(true)}
@@ -315,12 +315,12 @@ const UserDetailPage = () => {
           <form onSubmit={handleSubmit(onSubmit)} className="p-6">
             <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
               {/* User ID - Read only */}
-              <div className="sm:col-span-2">
+              {/* <div className="sm:col-span-2">
                 <label className="block text-xs uppercase tracking-wide text-gray-400 mb-1">
                   User ID
                 </label>
                 <div className="font-medium text-gray-900">{user.id}</div>
-              </div>
+              </div> */}
 
               {/* Name */}
               <div>
@@ -496,26 +496,27 @@ const UserDetailPage = () => {
           </form>
         ) : (
           <div className="grid grid-cols-1 gap-6 p-6 sm:grid-cols-2">
-            <Info icon={<User />} label="User ID" value={user.id} />
             <Info icon={<Mail />} label="Email" value={user.email} />
             <Info
               icon={<Phone />}
               label="Phone Number"
               value={user.phoneNumber || "-"}
             />
-            <Info
-              icon={<Shield />}
-              label="Password"
-              value={showPassword ? user.password : "••••••••"}
-              action={
-                <button
-                  onClick={() => setShowPassword((v) => !v)}
-                  className="ml-2 text-gray-400 hover:text-gray-600"
-                >
-                  {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
-                </button>
-              }
-            />
+            {isOwnAccount && (
+              <Info
+                icon={<Shield />}
+                label="Password"
+                value={showPassword ? user.password : "••••••••"}
+                action={
+                  <button
+                    onClick={() => setShowPassword((v) => !v)}
+                    className="ml-2 text-gray-400 hover:text-gray-600"
+                  >
+                    {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
+                  </button>
+                }
+              />
+            )}
             <Info icon={<User />} label="Gender" value={user.gender || "-"} />
             <Info
               icon={<Calendar />}
