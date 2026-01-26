@@ -18,6 +18,7 @@ import {
 import { getUserById, updateUser, deleteUser } from "../api/api";
 import type { IUser, UpdateUserData } from "../interface/IUser";
 import { toast } from "sonner";
+import { userUpdateValidationRules } from "../validations/authValidation";
 
 type UpdateUserForm = {
   name: string;
@@ -328,13 +329,7 @@ const UserDetailPage = () => {
                   Name <span className="text-red-500">*</span>
                 </label>
                 <input
-                  {...register("name", {
-                    required: "Name is required",
-                    minLength: {
-                      value: 2,
-                      message: "Name must be at least 2 characters",
-                    },
-                  })}
+                  {...register("name", userUpdateValidationRules.name)}
                   type="text"
                   className="w-full rounded-lg border border-gray-200 bg-white px-4 py-2 outline-none focus:border-blue-500"
                 />
@@ -351,13 +346,7 @@ const UserDetailPage = () => {
                   Email <span className="text-red-500">*</span>
                 </label>
                 <input
-                  {...register("email", {
-                    required: "Email is required",
-                    pattern: {
-                      value: /^[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}$/i,
-                      message: "Invalid email address",
-                    },
-                  })}
+                  {...register("email", userUpdateValidationRules.email)}
                   type="email"
                   className="w-full rounded-lg border border-gray-200 bg-white px-4 py-2 outline-none focus:border-blue-500"
                 />
@@ -375,13 +364,10 @@ const UserDetailPage = () => {
                 </label>
                 <div className="relative">
                   <input
-                    {...register("password", {
-                      required: "Password is required",
-                      minLength: {
-                        value: 6,
-                        message: "Password must be at least 6 characters",
-                      },
-                    })}
+                    {...register(
+                      "password",
+                      userUpdateValidationRules.password,
+                    )}
                     type={showPassword ? "text" : "password"}
                     className="w-full rounded-lg border border-gray-200 bg-white px-4 py-2 pr-10 outline-none focus:border-blue-500"
                   />
@@ -406,10 +392,18 @@ const UserDetailPage = () => {
                   Phone Number
                 </label>
                 <input
-                  {...register("phoneNumber")}
+                  {...register(
+                    "phoneNumber",
+                    userUpdateValidationRules.phoneNumber,
+                  )}
                   type="tel"
                   className="w-full rounded-lg border border-gray-200 bg-white px-4 py-2 outline-none focus:border-blue-500"
                 />
+                {errors.phoneNumber && (
+                  <p className="mt-1 text-sm text-red-600">
+                    {errors.phoneNumber.message}
+                  </p>
+                )}
               </div>
 
               {/* Gender */}

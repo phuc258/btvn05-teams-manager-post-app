@@ -1,19 +1,27 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
+import { Eye, EyeOff } from "lucide-react";
 import { getUsers } from "../api/api";
 import { toast } from "sonner";
+import {
+  validateLoginForm,
+  hasErrors,
+  type LoginFormData,
+  type ValidationErrors,
+} from "../validations/authValidation";
 
 const LoginPage = () => {
   const navigate = useNavigate();
-  const [formData, setFormData] = useState({
+  const [formData, setFormData] = useState<LoginFormData>({
     email: "",
     password: "",
   });
-  const [errors, setErrors] = useState({
+  const [errors, setErrors] = useState<ValidationErrors>({
     email: "",
     password: "",
   });
   const [loginError, setLoginError] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const { name, value } = e.target;
@@ -29,27 +37,9 @@ const LoginPage = () => {
   };
 
   const validateForm = () => {
-    let isValid = true;
-    const newErrors = {
-      email: "",
-      password: "",
-    };
-
-    if (!formData.email.trim()) {
-      newErrors.email = "Email không được để trống";
-      isValid = false;
-    } else if (!/\S+@\S+\.\S+/.test(formData.email)) {
-      newErrors.email = "Email không hợp lệ";
-      isValid = false;
-    }
-
-    if (!formData.password) {
-      newErrors.password = "Mật khẩu không được để trống";
-      isValid = false;
-    }
-
+    const newErrors = validateLoginForm(formData);
     setErrors(newErrors);
-    return isValid;
+    return !hasErrors(newErrors);
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -136,17 +126,26 @@ const LoginPage = () => {
             >
               Mật khẩu
             </label>
-            <input
-              type="password"
-              id="password"
-              name="password"
-              value={formData.password}
-              onChange={handleChange}
-              className={`w-full px-3 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 ${
-                errors.password ? "border-red-500" : "border-gray-300"
-              }`}
-              placeholder="Nhập mật khẩu"
-            />
+            <div className="relative">
+              <input
+                type={showPassword ? "text" : "password"}
+                id="password"
+                name="password"
+                value={formData.password}
+                onChange={handleChange}
+                className={`w-full px-3 py-2 pr-10 border rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 ${
+                  errors.password ? "border-red-500" : "border-gray-300"
+                }`}
+                placeholder="Nhập mật khẩu"
+              />
+              <button
+                type="button"
+                onClick={() => setShowPassword(!showPassword)}
+                className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600"
+              >
+                {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
+              </button>
+            </div>
             {errors.password && (
               <p className="text-red-500 text-sm mt-1">{errors.password}</p>
             )}
