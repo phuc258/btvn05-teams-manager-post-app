@@ -41,7 +41,7 @@ const ViewDetailPost: React.FC = () => {
         setPost(null);
         setAuthor(null);
         setUserPosts([]);
-        setError("Failed to fetch post");
+        setError("Không thể tải chi tiết bài viết");
       } finally {
         setIsLoading(false);
       }

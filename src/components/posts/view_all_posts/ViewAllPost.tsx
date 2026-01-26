@@ -19,7 +19,7 @@ function ViewAllPost() {
       const response = await getPosts();
       setPosts(response);
     } catch {
-      setError("Failed to fetch posts");
+      setError("Không thể tải bài viết");
     } finally {
       setIsLoading(false);
     }
@@ -30,7 +30,7 @@ function ViewAllPost() {
       const response = await getUsers();
       setUsers(response);
     } catch {
-      setError("Failed to fetch users");
+      setError("Không thể tải người dùng");
     }
   };
 

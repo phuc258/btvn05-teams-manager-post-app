@@ -1,8 +1,7 @@
 import React from "react";
 import { X } from "lucide-react";
 import type { IUser } from "../interface/IUser";
-import type { IPost } from "../interface/IPost";
-import { getPosts, getUsers } from "../api/api";
+import { getUsers } from "../api/api";
 import { Link } from "react-router-dom";
 interface SearchModalProps {
   open: boolean;
@@ -11,68 +10,42 @@ interface SearchModalProps {
 
 const SearchModal: React.FC<SearchModalProps> = ({ open, onClose }) => {
   const [query, setQuery] = React.useState("");
-  const [posts, setPosts] = React.useState<IPost[]>([]);
   const [users, setUsers] = React.useState<IUser[]>([]);
   const [isLoading, setIsLoading] = React.useState(false);
   const [error, setError] = React.useState<string | null>(null);
-  const [validationError, setValidationError] = React.useState<string | null>(
-    null,
-  );
-
-  const fetchPosts = async (search: string) => {
-    setIsLoading(true);
-    setError(null);
-    try {
-      const response = await getPosts({ search });
-      setPosts(response);
-    } catch {
-      setPosts([]);
-      setError("Không có kết quả tìm kiếm");
-    } finally {
-      setIsLoading(false);
-    }
-  };
-
-  const fetchUsers = async () => {
-    try {
-      const response = await getUsers();
-      setUsers(response);
-    } catch {
-      setError("Không có kết quả tìm kiếm");
-    }
-  };
-
-  React.useEffect(() => {
-    if (open) {
-      fetchUsers();
-    }
-  }, [open]);
 
   React.useEffect(() => {
     if (!open) return;
-    const q = query.trim();
-    if (!q) {
-      setPosts([]);
+    if (query.trim().length < 3) {
+      setUsers([]);
       setError(null);
+      setIsLoading(false);
       return;
     }
-    if (q.length < 3) return;
-    fetchPosts(q);
+    setIsLoading(true);
+    setError(null);
+    getUsers()
+      .then((response) => {
+        const kw = query.trim().toLowerCase();
+        setUsers(
+          response.filter(
+            (u) =>
+              u.name?.toLowerCase().includes(kw) ||
+              u.email?.toLowerCase().includes(kw) ||
+              u.phoneNumber?.toLowerCase().includes(kw),
+          ),
+        );
+      })
+      .catch(() => setError("Không có kết quả tìm kiếm"))
+      .finally(() => setIsLoading(false));
   }, [open, query]);
 
-  const userMap = React.useMemo(() => {
-    const map = new Map<string, IUser>();
-    users.forEach((u) => u.id && map.set(u.id, u));
-    return map;
-  }, [users]);
+  React.useEffect(() => {
+    if (!open) setQuery("");
+  }, [open]);
 
   const handleChange = (value: string) => {
-    const v = value.trimStart();
-    setQuery(v);
-
-    if (v.length === 0) setValidationError(null);
-    else if (v.length < 3) setValidationError("");
-    else setValidationError(null);
+    setQuery(value.trimStart());
   };
 
   return (
@@ -119,8 +92,10 @@ const SearchModal: React.FC<SearchModalProps> = ({ open, onClose }) => {
             onChange={(e) => handleChange(e.target.value)}
             className="w-full px-4 py-2 bg-gray-100 rounded-lg focus:outline-none"
           />
-          {validationError && (
-            <div className="mt-1 text-sm text-red-500">{validationError}</div>
+          {query && query.length < 3 && (
+            <div className="mt-1 text-sm text-red-500">
+              {/* Thêm title hoặc thông báo ở đây */}
+            </div>
           )}
         </div>
 
@@ -129,34 +104,42 @@ const SearchModal: React.FC<SearchModalProps> = ({ open, onClose }) => {
         )}
         {error && <div className="px-4 text-sm text-red-500">{error}</div>}
 
-        {!isLoading && !error && (
-          <>
-            <div className="px-4 text-[black] font-semibold">Recent</div>
-            <div className="px-4 text-sm text-gray-500">
-              {!query && "No recent searches."}
-              {query && posts.length === 0 && "No results."}
-            </div>
-            <div className="px-4 mt-2 space-y-3">
-              {posts.map((p) => {
-                const authorName = p.userId
-                  ? userMap.get(p.userId)?.name
-                  : "User";
-                return (
-                   <Link
-                    key={p.id}
-                    to={`/posts/${p.id}/${p.slug}`}
-                    className="block rounded-lg border border-gray-200 p-3 hover:bg-gray-50"
-                    onClick={onClose}
-                  >
-                    <div className="text-sm font-semibold text-gray-900">
-                      {p.title || "Untitled"}
-                    </div>
-                    <div className="text-xs text-gray-500">{authorName}</div>
-                  </Link>
-                );
-              })}
-            </div>
-          </>
+        {!isLoading && !error && query.length >= 3 && (
+          <div className="px-4 mt-2 space-y-3">
+            {users.length === 0 && (
+              <div className="text-sm text-gray-500">No results.</div>
+            )}
+            {users.map((u) => (
+              <Link
+
+              // Sửa lại navigate ở đây
+                key={u.id}
+                to={`/users/${u.id}`}
+
+                
+                className="flex items-center gap-3 rounded-lg border border-gray-200 p-3 hover:bg-gray-50"
+                onClick={() => {
+                  setQuery("");
+                  onClose();
+                }}
+              >
+                <img
+                  src={
+                    u.avatar ||
+                    "https://ui-avatars.com/api/?name=" +
+                      encodeURIComponent(u.name || "User")
+                  }
+                  alt={u.name || "User"}
+                  className="w-10 h-10 rounded-full object-cover border"
+                />
+                <div>
+                  <div className="text-sm font-semibold text-gray-900">
+                    {u.name || "User"}
+                  </div>
+                </div>
+              </Link>
+            ))}
+          </div>
         )}
       </div>
     </>
